@@ -1,51 +1,57 @@
 # DUALITY — Gustavo Galeazzi
 
-## Adicionar fotografias sem editar código
+> A personal portfolio built as an exhibition with two worlds: **Developer** and **Photographer**. Swiss-minimalist layout, editorial typography and cinematic motion.
 
-Copie suas imagens para **`public/photos/portfolio/`** e atualize a página.
-O site identifica as dimensões, monta o catálogo e desativa o aviso de demonstração
-automaticamente. Aceita JPG, JPEG, PNG, WebP e AVIF.
+**Live:** [gusata.dev.br](https://gusata.dev.br) (also deployed at [portifolio-orpin-seven.vercel.app](https://portifolio-orpin-seven.vercel.app))
 
-Exemplo: `01 - Barcos no lago.jpg` aparece como **Barcos no lago**. Use números
-no começo dos nomes para ordenar; subpastas também são aceitas para coleções.
-Todas as fotos entram na galeria em grid, com proporções preservadas e carregamento
-progressivo durante a rolagem. Clique ou toque em uma imagem para ampliar.
+The site opens on a split "choose your world" screen. The pointer pulls an elastic boundary between the two territories, and entering a world plays a cover/reveal transition. Each world keeps its own scroll position and the URL reflects it (`/?world=developer`, `/?world=photographer`).
 
-Para remover uma imagem, retire o arquivo da pasta. Se ela ficar vazia, o site volta
-às fotos genéricas. No site hospedado, envie os arquivos com o projeto e publique
-uma nova versão. Mais detalhes em [COMO-ADICIONAR.md](public/photos/portfolio/COMO-ADICIONAR.md).
+## Features
 
-## Getting Started
+- **Two worlds, one site**
+  - *Developer:* an editorial project index (a restrained four-column table) with a full-screen case-study overlay per project, an about section with scroll-scrubbed text, and a contact section.
+  - *Photographer:* a responsive photo grid that preserves original aspect ratios, loads progressively while scrolling and opens a full-screen viewer.
+- **Zero-code photo management.** Drop images into `public/photos/portfolio/`; the server reads their dimensions (with `sharp`), builds the catalog and turns the filename into the title and alt text. Numeric prefixes control ordering, sub-folders become collections, and if the folder is empty the layout falls back to demo photos. See [`COMO-ADICIONAR.md`](public/photos/portfolio/COMO-ADICIONAR.md) (Portuguese).
+- **Bilingual:** Portuguese and English with a language switch (the choice is remembered in `localStorage`; Portuguese is the default).
+- **Motion with accessibility in mind:** Framer Motion spring and masked-text animations, scroll-driven effects, visible focus states, a skip-intro button and a reduced-motion mode that skips the intro and curtain.
+- **Self-hosted fonts** (Archivo, JetBrains Mono, Newsreader — OFL licensed) and a design-system folder documenting the visual decisions in [`design-system/duality/`](design-system/duality/MASTER.md).
 
-First, run the development server:
+> **Note:** the photos currently shipped in `public/photos/portfolio/` are temporary Unsplash demo images, not my own work (sources and licenses in [`public/photos/demo/SOURCES.md`](public/photos/demo/SOURCES.md)). They are replaced automatically as soon as real photos are added.
+
+## Featured projects (Developer world)
+
+Project data lives in [`content/duality.ts`](content/duality.ts): **LEIA** (AI-powered code documentation), **Formazzi** (corporate training platform) and **Blitz** (AI-assisted document OCR workflow). Each entry carries bilingual copy, its stack and a short flow diagram.
+
+## Tech stack
+
+| Area | Technology |
+|---|---|
+| Framework | Next.js 16 (App Router), React 19, TypeScript |
+| Styling | Tailwind CSS 4 plus hand-written CSS per area (typography, motion, photo grid) |
+| Motion | Framer Motion 12 |
+| Images | `next/image`, `sharp` (server-side metadata) |
+| Tooling | ESLint 9 |
+| Hosting | Vercel |
+
+## Architecture highlights
+
+- **Filesystem-driven gallery** (`lib/photography.ts`): scans `public/photos/portfolio` recursively, ignores hidden files, sorts with a numeric-aware collator and reads EXIF orientation so rotated images keep correct proportions.
+- **Typed content layer** (`content/duality.ts`) with PT/EN fields per project and photo; copy for the UI lives in `components/duality/locale.ts` and `components/LanguageProvider.tsx` (a `useSyncExternalStore`-based language store).
+- **World state machine** (`components/duality/Experience.tsx`): `select → developer | photographer`, with history integration (`pushState`/`popstate`), per-world scroll restoration and a body scroll lock for overlays (`lib/body-scroll-lock.ts`).
+
+## Getting started
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev      # http://localhost:3000
+npm run lint
+npm run build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Tests
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+There is no automated test suite yet; the project is checked with ESLint and manual visual QA.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## License
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+No license has been chosen yet; all rights reserved by default. Font licenses are in [`public/fonts/`](public/fonts/).
