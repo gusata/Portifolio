@@ -31,8 +31,11 @@ const FOV = 22;
 const HERO_DIST = 10;
 const MIN_LOADING_MS = 1500;
 const MAX_LOADING_MS = 6000;
-/** Optional detailed phone model (.glb). Unset: the phone built in code is used. */
-const MODEL_URL = process.env.NEXT_PUBLIC_PHONE_MODEL || "";
+/**
+ * Detailed phone model (.glb, meshopt-compressed or not). If it is missing or slow, the phone
+ * built in code is used. NEXT_PUBLIC_PHONE_MODEL overrides the path; set it empty to turn it off.
+ */
+const MODEL_URL = process.env.NEXT_PUBLIC_PHONE_MODEL ?? "/models/phone.glb";
 const MODEL_TIMEOUT_MS = 3000;
 const TAN = Math.tan(THREE.MathUtils.degToRad(FOV / 2)) * 2;
 
