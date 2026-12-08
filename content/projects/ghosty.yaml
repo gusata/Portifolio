@@ -1,0 +1,41 @@
+title: Ghosty
+draft: false
+year: '2026'
+category:
+  en: Desktop
+  pt: Desktop
+summary:
+  en: A Windows edge panel that opens on hover — media, focus, launcher and clipboard in one place.
+  pt: Um painel lateral para Windows que abre ao passar o mouse — mídia, foco, atalhos e área de transferência num lugar só.
+tags:
+  - DESKTOP
+  - WINDOWS
+  - RUST
+stack:
+  - Tauri 2
+  - Rust
+  - TypeScript
+cover:
+  discriminant: image
+  value:
+    image: /assets/projects/ghosty/cover.png
+web: []
+problem:
+  en: Windows scatters the small things — volume, a focus timer, the file you need in a minute — across menus, tray icons and the taskbar.
+  pt: O Windows espalha as coisas pequenas — volume, um timer de foco, o arquivo que você vai precisar daqui a pouco — entre menus, ícones da bandeja e a barra de tarefas.
+built:
+  en: 'A panel that lives on the edge of the screen and opens when you hover over it: volume and media controls, a focus timer, an app launcher, a clipboard shelf, a pocket for files and an animated mascot. Optional integrations surface GitHub, Vercel and Google Workspace.'
+  pt: 'Um painel que fica na borda da tela e abre quando você passa o mouse: controles de volume e mídia, timer de foco, lançador de apps, histórico da área de transferência, um bolso para arquivos e um mascote animado. Integrações opcionais trazem GitHub, Vercel e Google Workspace.'
+role:
+  en: Solo — design and engineering.
+  pt: Sozinho — design e engenharia.
+outcome:
+  - en: Native window behaviour from a Rust core with a TypeScript UI
+    pt: Comportamento de janela nativo com núcleo em Rust e interface em TypeScript
+  - en: Signed auto-updates
+    pt: Atualizações automáticas assinadas
+  - en: Optional GitHub, Vercel and Google Workspace integrations
+    pt: Integrações opcionais com GitHub, Vercel e Google Workspace
+links:
+  - label: GitHub
+    href: ''

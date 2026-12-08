@@ -1,4 +1,4 @@
-# DUALITY — Gustavo Galeazzi
+# Gustavo Sanches Galeazzi — Portfolio
 
 > A personal portfolio built as an exhibition with two worlds: **Developer** and **Photographer**. Swiss-minimalist layout, editorial typography and cinematic motion.
 

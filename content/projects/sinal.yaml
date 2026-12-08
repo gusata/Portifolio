@@ -1,0 +1,43 @@
+title: Sinal
+draft: false
+year: '2026'
+category:
+  en: Mobile game
+  pt: Jogo mobile
+summary:
+  en: A narrative idle game about the last radio operator at the end of the world.
+  pt: Um idle narrativo sobre o último operador de rádio no fim do mundo.
+tags:
+  - GAME
+  - MOBILE
+  - NARRATIVE
+stack:
+  - TypeScript
+  - Vite
+  - DOM
+  - Capacitor
+cover:
+  discriminant: phones
+  value:
+    shots:
+      - image: /assets/projects/sinal/shot-1.png
+        dark: true
+    backdrop: /assets/projects/sinal/backdrop.png
+web: []
+problem:
+  en: Idle games are usually about numbers going up. I wanted the numbers to serve a story.
+  pt: Jogos idle costumam ser sobre números subindo. Eu queria que os números servissem a uma história.
+built:
+  en: You point an antenna at the sky — something is transmitting. Upgrade antennas, filter the noise and decode messages; each upgrade brings you closer to understanding what is out there.
+  pt: Você aponta uma antena para o céu — algo está transmitindo. Melhore as antenas, filtre o ruído e decodifique mensagens; cada melhoria te aproxima de entender o que está lá fora.
+role:
+  en: Solo — writing, design and code.
+  pt: Sozinho — roteiro, design e código.
+outcome:
+  - en: No UI framework — plain DOM and TypeScript
+    pt: Sem framework de interface — DOM puro e TypeScript
+  - en: Story progression tied directly to idle upgrades
+    pt: A história avança junto com as melhorias do idle
+links:
+  - label: Play Store
+    href: ''

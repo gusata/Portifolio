@@ -1,0 +1,55 @@
+title: WorkoutPro
+draft: false
+year: '2026'
+category:
+  en: Web · Mobile
+  pt: Web · Mobile
+summary:
+  en: A local-first workout planner and tracker for web, Android and Wear OS.
+  pt: Um planejador e registro de treinos local-first para web, Android e Wear OS.
+tags:
+  - WEB
+  - ANDROID
+  - WEAR OS
+stack:
+  - Next.js
+  - React
+  - TypeScript
+  - Capacitor
+  - Supabase
+  - Vitest
+  - Playwright
+cover:
+  discriminant: phones
+  value:
+    shots:
+      - image: /assets/projects/workoutpro/shot-1.png
+        dark: false
+      - image: /assets/projects/workoutpro/shot-2.png
+        dark: true
+      - image: /assets/projects/workoutpro/shot-3.png
+        dark: false
+web: []
+problem:
+  en: Most workout apps want an account, a subscription and a signal before they let you log a set. In a basement gym, none of those are guaranteed.
+  pt: A maioria dos apps de treino pede conta, assinatura e sinal antes de deixar você registrar uma série. Numa academia no subsolo, nada disso é garantido.
+built:
+  en: A planner where you build routines, log sets, run rest timers and follow progress with charts, personal records and volume per muscle. Data stays on the device and syncs through Supabase only if you opt in.
+  pt: Um planejador onde você monta rotinas, registra séries, usa timers de descanso e acompanha a evolução com gráficos, recordes pessoais e volume por músculo. Os dados ficam no aparelho e só sincronizam pelo Supabase se você quiser.
+role:
+  en: Solo — product, design and full-stack engineering across web, Android and Wear OS.
+  pt: Sozinho — produto, design e engenharia full-stack para web, Android e Wear OS.
+outcome:
+  - en: Works fully offline on web, Android and Wear OS
+    pt: Funciona totalmente offline na web, no Android e no Wear OS
+  - en: Optional cloud sync with Supabase, guarded by security tests on database access rules
+    pt: Sincronização opcional com Supabase, protegida por testes de segurança nas regras de acesso ao banco
+  - en: Vitest unit tests and Playwright visual regression in CI
+    pt: Testes unitários com Vitest e regressão visual com Playwright no CI
+links:
+  - label: Live
+    href: ''
+  - label: Play Store
+    href: ''
+  - label: GitHub
+    href: ''

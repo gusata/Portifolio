@@ -1,0 +1,53 @@
+title: Shelf
+draft: false
+year: '2026'
+category:
+  en: Mobile · Desktop
+  pt: Mobile · Desktop
+summary:
+  en: An EPUB and PDF reader for iOS, Android and desktop from a single codebase.
+  pt: Um leitor de EPUB e PDF para iOS, Android e desktop com um único código.
+tags:
+  - IOS
+  - ANDROID
+  - DESKTOP
+stack:
+  - React
+  - Vite
+  - TypeScript
+  - Capacitor
+cover:
+  discriminant: phones
+  value:
+    shots:
+      - image: /assets/projects/shelf/shot-1.png
+        dark: false
+      - image: /assets/projects/shelf/shot-2.png
+        dark: false
+      - image: /assets/projects/shelf/shot-3.png
+        dark: false
+web:
+  - /assets/projects/shelf/web-1.png
+  - /assets/projects/shelf/web-2.png
+  - /assets/projects/shelf/web-3.png
+problem:
+  en: Good ebook readers are locked to a store, a platform or a format — and free public-domain books are scattered across sites that are hard to read on a phone.
+  pt: Os bons leitores de ebook ficam presos a uma loja, uma plataforma ou um formato — e os livros gratuitos em domínio público estão espalhados em sites difíceis de ler no celular.
+built:
+  en: A reader with its own engine and a realistic page-turn animation, on-device PDF-to-EPUB conversion, and a catalogue of free books from Wikisource, Standard Ebooks and Project Gutenberg. Optional sync keeps books and reading progress aligned across devices.
+  pt: Um leitor com motor próprio e animação realista de virar página, conversão de PDF para EPUB no próprio aparelho e um catálogo de livros gratuitos do Wikisource, Standard Ebooks e Project Gutenberg. A sincronização opcional mantém livros e progresso de leitura iguais entre aparelhos.
+role:
+  en: Solo — design and engineering.
+  pt: Sozinho — design e engenharia.
+outcome:
+  - en: One codebase shipping to iOS, Android and desktop
+    pt: Um único código publicado para iOS, Android e desktop
+  - en: PDF-to-EPUB conversion runs entirely on the device
+    pt: A conversão de PDF para EPUB roda inteiramente no aparelho
+  - en: Three public-domain libraries in a single catalogue
+    pt: Três bibliotecas de domínio público num único catálogo
+links:
+  - label: Live
+    href: ''
+  - label: GitHub
+    href: ''

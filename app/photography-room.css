@@ -1,8 +1,0 @@
-.photography-world{background:var(--photo-paper);color:var(--photo-ink)}.world-photographer .world-header{top:18px;left:24px;right:24px;height:66px;padding:0 28px;background:var(--photo-surface);color:var(--photo-ink);border:0;border-radius:24px;corner-shape:squircle;box-shadow:0 2px 18px #392b260a}.world-photographer .world-header .magnetic{border-color:#392b2644}.world-photographer .world-header .wordmark{font-size:27px}
-.vision-contact{margin:0 24px 24px;border-radius:64px;corner-shape:squircle;background:var(--photo-ink)}.vision-contact h2{font-size:clamp(65px,8vw,130px)}
-@media(max-width:600px){.world-photographer .world-header{top:12px;left:12px;right:12px;height:62px;padding:0 18px;border-radius:22px;gap:16px}.world-photographer .world-header .wordmark{font-size:24px}.world-photographer .world-header .magnetic{padding:8px 10px;gap:6px}.world-photographer .header-world{font-size:7px}.vision-contact{margin:0 12px 12px;border-radius:40px}.vision-contact h2{font-size:14vw}}
-
-/* Skiper 63 owns the expandable panel finish; no competing native/SVG cuts. */
-/* Contain the final section margin and give the page edge its own warm surface. */
-.photography-world{display:flow-root}
-.world-photographer,html:has(.world-photographer),body:has(.world-photographer){background:var(--photo-paper)}

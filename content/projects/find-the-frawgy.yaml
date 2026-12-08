@@ -1,0 +1,46 @@
+title: Find the Frawgy
+draft: false
+year: '2026'
+category:
+  en: Web · Interactive
+  pt: Web · Interativo
+summary:
+  en: An interactive art portfolio that opens with a daily hidden-object challenge.
+  pt: Um portfólio de arte interativo que começa com um desafio diário de achar o objeto escondido.
+tags:
+  - WEB
+  - GAME
+  - ART
+stack:
+  - Next.js
+  - React
+  - TypeScript
+cover:
+  discriminant: phones
+  value:
+    shots:
+      - image: /assets/projects/find-the-frawgy/shot-1.png
+        dark: false
+      - image: /assets/projects/find-the-frawgy/shot-2.png
+        dark: false
+web:
+  - /assets/projects/find-the-frawgy/web-1.png
+  - /assets/projects/find-the-frawgy/web-2.png
+  - /assets/projects/find-the-frawgy/web-3.png
+problem:
+  en: Art portfolios are usually a grid you scroll past. I wanted visitors to come back tomorrow.
+  pt: Portfólios de arte costumam ser uma grade que você rola e esquece. Eu queria que as pessoas voltassem no dia seguinte.
+built:
+  en: 'The home page drops you into a procedural scene: find the hidden Frawgy and unlock a collectible card. Cards fill an album and a mural, and unlock achievements and a hidden archive. The same day always generates the same challenge.'
+  pt: 'A página inicial te coloca numa cena procedural: ache o Frawgy escondido e desbloqueie uma carta colecionável. As cartas preenchem um álbum e um mural, e liberam conquistas e um arquivo secreto. O mesmo dia sempre gera o mesmo desafio.'
+role:
+  en: Solo — concept, design and engineering.
+  pt: Sozinho — conceito, design e engenharia.
+outcome:
+  - en: Deterministic daily challenge seeded by date
+    pt: Desafio diário determinístico, gerado a partir da data
+  - en: Responsive from mobile to a desktop layout with a side menu
+    pt: Responsivo, do celular até um layout de desktop com menu lateral
+links:
+  - label: Live
+    href: ''
