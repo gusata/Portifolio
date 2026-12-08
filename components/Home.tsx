@@ -49,7 +49,21 @@ export function Home({ lang, t, home, site }: Props) {
     const root = document.documentElement;
     const main = mainRef.current!;
 
-    if (root.classList.contains("intro")) {
+    if (root.classList.contains("loader3d")) {
+      // First visit: the 3D loader (lib/loader3d.ts), then the rest of the intro.
+      const overlay = main.querySelector<HTMLElement>(".loader")!;
+      const { finals, cycle } = JSON.parse(overlay.dataset.shots ?? "{}");
+      const fallback = () => {
+        root.classList.remove("loader3d");
+        playIntro(main).catch(() => root.classList.remove("intro"));
+      };
+      if (!finals?.length) fallback();
+      else
+        import("@/lib/loader3d")
+          .then((m) => m.playLoader(main, finals, cycle))
+          .then(() => playIntro(main, { collage: false, counter: false }))
+          .catch(fallback);
+    } else if (root.classList.contains("intro")) {
       // Opening the site on the home page plays the intro (see lib/intro.ts).
       if (root.classList.contains("reduce")) root.classList.remove("intro");
       else playIntro(main).catch(() => root.classList.remove("intro"));
@@ -78,6 +92,14 @@ export function Home({ lang, t, home, site }: Props) {
     { label: t.resume, href: site.resume, external: false },
   ].filter((l) => l.href);
 
+  // Screens for the 3D loader: the collage phones (where they land) and other project shots.
+  const finals = home.collagePhones.slice(0, 3);
+  const seen = new Set(finals.map((f) => f.src));
+  const cycle = home.projects
+    .flatMap((p) => p.phones ?? [])
+    .filter((ph) => !seen.has(ph.src) && seen.add(ph.src))
+    .slice(0, 9);
+
   const sections = {
     work: <SelectedWork key="work" home={home} lang={lang} />,
     writing: <Writing key="writing" home={home} lang={lang} t={t} />,
@@ -89,6 +111,15 @@ export function Home({ lang, t, home, site }: Props) {
     <main ref={mainRef}>
       <div className="intro-counter" aria-hidden="true">
         000
+      </div>
+      <div className="loader" aria-hidden="true" data-shots={JSON.stringify({ finals, cycle })}>
+        <div className="loader-meta">
+          <span className="loader-name">
+            <span>{site.name}</span>
+            <span className="mono">Portfolio</span>
+          </span>
+          <span className="loader-count">000</span>
+        </div>
       </div>
       <section id="top" className="hero">
         <div className="hero-copy">

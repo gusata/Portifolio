@@ -50,10 +50,14 @@ export const viewport: Viewport = {
 };
 
 // Runs before paint: applies the saved theme and hides the hero until the intro plays.
+// First visit (or ?loader in the URL) also gets the 3D loader. The timeout is a safety net.
 const boot = `(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('theme')}catch(e){}
 d.dataset.theme=t==='dark'?'dark':'light';
 if(matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('reduce');
-var p=location.pathname.replace(/[/]+$/,'');if(p==='/en'||p==='/pt'){d.classList.add('intro');setTimeout(function(){d.classList.remove('intro')},5000)}})()`;
+var p=location.pathname.replace(/[/]+$/,'');if(p==='/en'||p==='/pt'){d.classList.add('intro');
+var seen=null;try{seen=localStorage.getItem('gsg-loader-seen')}catch(e){}
+var l=!d.classList.contains('reduce')&&(!seen||/[?&]loader(=|&|$)/.test(location.search));if(l)d.classList.add('loader3d');
+setTimeout(function(){d.classList.remove('intro','loader3d')},l?9000:5000)}})()`;
 
 export default async function LangLayout({ children, params }: Props) {
   const { lang } = await params;
