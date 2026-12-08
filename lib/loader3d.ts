@@ -21,27 +21,36 @@ const PHONE_D = 0.085;
 const FOV = 22;
 const MIN_LOADING_MS = 1500;
 const MAX_LOADING_MS = 6000;
+/** Optional detailed phone model (.glb). Unset: the phone built in code is used. */
+const MODEL_URL = process.env.NEXT_PUBLIC_PHONE_MODEL || "";
+const MODEL_TIMEOUT_MS = 3000;
 
-/** Draws a screenshot the way the CSS iPhone does: black bezel, status bar, island. */
-function drawScreen(img: HTMLImageElement | null, dark: boolean) {
+/**
+ * Draws a screenshot the way the CSS iPhone does: status bar, island and, for the phone built
+ * in code, the black bezel and rounded corners. A model's screen mesh has its own shape, so
+ * it gets the bare screen (`framed` false), flipped for glTF texture coordinates.
+ */
+function drawScreen(img: HTMLImageElement | null, dark: boolean, framed = true) {
   const W = 512;
   const H = Math.round(W * (19.5 / 9));
   const c = document.createElement("canvas");
   c.width = W;
   c.height = H;
   const g = c.getContext("2d")!;
-  // Bezel (the plane covers the body's front, minus a thin metal rim).
-  g.fillStyle = "#000";
-  g.beginPath();
-  g.roundRect(0, 0, W, H, W * 0.155);
-  g.fill();
+  if (framed) {
+    // Bezel (the plane covers the body's front, minus a thin metal rim).
+    g.fillStyle = "#000";
+    g.beginPath();
+    g.roundRect(0, 0, W, H, W * 0.155);
+    g.fill();
+  }
   // Screen.
-  const pad = W * 0.034;
+  const pad = framed ? W * 0.034 : 0;
   const sw = W - pad * 2;
   const sh = H - pad * 2;
   g.save();
   g.beginPath();
-  g.roundRect(pad, pad, sw, sh, sw * 0.128);
+  g.roundRect(pad, pad, sw, sh, framed ? sw * 0.128 : 0);
   g.clip();
   const bar = sh * 0.06;
   g.fillStyle = dark ? "#000" : "#f5f5f7";
@@ -68,7 +77,34 @@ function drawScreen(img: HTMLImageElement | null, dark: boolean) {
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
+  if (!framed) tex.flipY = false;
   return tex;
+}
+
+/** Loads the optional phone model, centred and scaled to the code phone's height. */
+async function loadModel(): Promise<THREE.Object3D | null> {
+  if (!MODEL_URL) return null;
+  try {
+    const [{ GLTFLoader }, { MeshoptDecoder }] = await Promise.all([
+      import("three/examples/jsm/loaders/GLTFLoader.js"),
+      import("three/examples/jsm/libs/meshopt_decoder.module.js"),
+    ]);
+    const loader = new GLTFLoader();
+    loader.setMeshoptDecoder(MeshoptDecoder);
+    const gltf = await loader.loadAsync(MODEL_URL);
+    const model = gltf.scene;
+    const box = new THREE.Box3().setFromObject(model);
+    const size = box.getSize(new THREE.Vector3());
+    const center = box.getCenter(new THREE.Vector3());
+    const s = PHONE_H / size.y;
+    model.position.copy(center.multiplyScalar(-s));
+    model.scale.setScalar(s);
+    const wrap = new THREE.Group();
+    wrap.add(model);
+    return wrap;
+  } catch {
+    return null;
+  }
 }
 
 function loadImage(src: string) {
@@ -130,7 +166,8 @@ export async function playLoader(main: HTMLElement, finals: Shot[], cycle: Shot[
   fit();
   window.addEventListener("resize", fit);
 
-  // Phones.
+  // Phones: the detailed model when there is one (bounded wait), otherwise built in code.
+  const model = await Promise.race([loadModel(), new Promise<null>((r) => setTimeout(() => r(null), MODEL_TIMEOUT_MS))]);
   const n = finals.length;
   const bodyGeo = new RoundedBoxGeometry(PHONE_W, PHONE_H, PHONE_D, 6, 0.11);
   // Lighter titanium on the dark theme, so the phones do not sink into the background.
@@ -172,17 +209,34 @@ export async function playLoader(main: HTMLElement, finals: Shot[], cycle: Shot[
   scene.add(group);
   const spread = n === 3 ? [-1.25, 0, 1.25] : n === 2 ? [-0.68, 0.68] : [0];
   const depth = n === 3 ? [-0.5, 0.35, -0.5] : [0, 0];
-  const phones = finals.map((_, i) => {
+  const makePhone = () => {
+    const screenMat = new THREE.MeshBasicMaterial({ transparent: !model, toneMapped: false });
+    if (model) {
+      const phone = model.clone(true);
+      let found = false;
+      phone.traverse((o) => {
+        if ((o as THREE.Mesh).isMesh && o.name === "Front_Screen") {
+          (o as THREE.Mesh).material = screenMat;
+          found = true;
+        }
+      });
+      if (found) return { phone, screenMat };
+    }
     const phone = new THREE.Group();
     phone.add(new THREE.Mesh(bodyGeo, bodyMat), makeBump());
-    const screen = new THREE.Mesh(screenGeo, new THREE.MeshBasicMaterial({ transparent: true, toneMapped: false }));
+    const screen = new THREE.Mesh(screenGeo, screenMat);
     screen.position.z = PHONE_D / 2 + 0.002;
     phone.add(screen);
+    return { phone, screenMat };
+  };
+  const phones = finals.map((_, i) => {
+    const { phone, screenMat } = makePhone();
     phone.position.set(spread[i], 0, depth[i] ?? 0);
     phone.rotation.set(0.12, -0.6 + i * 1.1, (i - (n - 1) / 2) * -0.06);
     group.add(phone);
-    return { phone, screen, spin: 1.7 + i * 0.35, cycleAt: i, facing: true };
+    return { phone, mat: screenMat, spin: 1.7 + i * 0.35, cycleAt: i, facing: true };
   });
+  const framed = !model;
 
   // A soft shadow on an invisible floor, so the phones do not float in a void.
   const sc = document.createElement("canvas");
@@ -203,18 +257,15 @@ export async function playLoader(main: HTMLElement, finals: Shot[], cycle: Shot[
   const all = [...finals, ...cycle];
   let loaded = 0;
   const textures: (THREE.Texture | null)[] = new Array(all.length).fill(null);
-  const blank = drawScreen(null, true);
-  phones.forEach((p) => ((p.screen.material as THREE.MeshBasicMaterial).map = blank));
+  const blank = drawScreen(null, true, framed);
+  phones.forEach((p) => (p.mat.map = blank));
   const loading = Promise.all(
     all.map((s, i) =>
       loadImage(s.src).then((img) => {
-        textures[i] = drawScreen(img, s.dark);
+        textures[i] = drawScreen(img, s.dark, framed);
         loaded++;
         // A phone still on the blank screen gets its own screenshot right away.
-        if (i < n) {
-          const m = phones[i].screen.material as THREE.MeshBasicMaterial;
-          if (m.map === blank) m.map = textures[i];
-        }
+        if (i < n && phones[i].mat.map === blank) phones[i].mat.map = textures[i];
       }),
     ),
   );
@@ -243,7 +294,7 @@ export async function playLoader(main: HTMLElement, finals: Shot[], cycle: Shot[
         const facing = Math.cos(p.phone.rotation.y) > 0;
         if (!facing && p.facing) {
           p.cycleAt += n;
-          (p.screen.material as THREE.MeshBasicMaterial).map = cycleTex(p.cycleAt);
+          p.mat.map = cycleTex(p.cycleAt);
         }
         p.facing = facing;
       });
@@ -312,7 +363,7 @@ export async function playLoader(main: HTMLElement, finals: Shot[], cycle: Shot[
 
   // Finale: final screens on, phones face front and fly to the collage.
   idle = false;
-  phones.forEach((p, i) => ((p.screen.material as THREE.MeshBasicMaterial).map = textures[i] ?? blank));
+  phones.forEach((p, i) => (p.mat.map = textures[i] ?? blank));
   // The real phones go to their final pose (still under the opaque overlay) so they can be measured.
   showCollage();
   const targets = collageTargets(main);
