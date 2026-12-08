@@ -128,7 +128,8 @@ async function loadModel(): Promise<THREE.Object3D | null> {
     const wrap = new THREE.Group();
     wrap.add(model);
     return wrap;
-  } catch {
+  } catch (err) {
+    console.warn("[phones3d] phone model not loaded, using the built-in phone:", err);
     return null;
   }
 }
