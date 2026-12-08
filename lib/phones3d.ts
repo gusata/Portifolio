@@ -39,9 +39,9 @@ const TAN = Math.tan(THREE.MathUtils.degToRad(FOV / 2)) * 2;
 /* ---------- assets ---------- */
 
 /**
- * Draws a screenshot the way the CSS iPhone does: status bar, island and, for the phone built
- * in code, the black bezel and rounded corners. A model's screen mesh has its own shape, so
- * it gets the bare screen (`framed` false), flipped for glTF texture coordinates.
+ * Draws a phone screen. The phone built in code gets the CSS iPhone's look (bezel, rounded
+ * corners, status bar, island); a model's screen (`framed` false) gets only the screenshot,
+ * edge to edge, flipped for glTF texture coordinates, since the model has its own island.
  */
 function drawScreen(img: HTMLImageElement | null, dark: boolean, framed = true) {
   const W = 512;
@@ -50,18 +50,32 @@ function drawScreen(img: HTMLImageElement | null, dark: boolean, framed = true) 
   c.width = W;
   c.height = H;
   const g = c.getContext("2d")!;
-  if (framed) {
-    g.fillStyle = "#000";
-    g.beginPath();
-    g.roundRect(0, 0, W, H, W * 0.155);
-    g.fill();
+  if (!framed) {
+    // A model has its own glass, island and camera: just the screenshot, edge to edge.
+    g.fillStyle = dark ? "#000" : "#f5f5f7";
+    g.fillRect(0, 0, W, H);
+    if (img && img.naturalWidth) {
+      const s = Math.max(W / img.naturalWidth, H / img.naturalHeight);
+      const dw = img.naturalWidth * s;
+      g.drawImage(img, (W - dw) / 2, 0, dw, img.naturalHeight * s); // cover, aligned to the top
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+    tex.flipY = false;
+    return tex;
   }
-  const pad = framed ? W * 0.034 : 0;
+  // Phone built in code: black bezel, rounded screen, status bar and island.
+  g.fillStyle = "#000";
+  g.beginPath();
+  g.roundRect(0, 0, W, H, W * 0.155);
+  g.fill();
+  const pad = W * 0.034;
   const sw = W - pad * 2;
   const sh = H - pad * 2;
   g.save();
   g.beginPath();
-  g.roundRect(pad, pad, sw, sh, framed ? sw * 0.128 : 0);
+  g.roundRect(pad, pad, sw, sh, sw * 0.128);
   g.clip();
   const bar = sh * 0.06;
   g.fillStyle = dark ? "#000" : "#f5f5f7";
@@ -88,7 +102,6 @@ function drawScreen(img: HTMLImageElement | null, dark: boolean, framed = true) 
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
-  if (!framed) tex.flipY = false;
   return tex;
 }
 
