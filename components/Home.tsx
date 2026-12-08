@@ -49,19 +49,35 @@ export function Home({ lang, t, home, site }: Props) {
     const root = document.documentElement;
     const main = mainRef.current!;
 
+    // The hero phones in 3D (lib/phones3d.ts), kept until the page goes away.
+    const overlay = main.querySelector<HTMLElement>(".loader")!;
+    const { finals, cycle } = JSON.parse(overlay.dataset.shots ?? "{}");
+    let stage: { dispose: () => void } | null = null;
+    let gone = false;
+    const keep = (s: { dispose: () => void }) => (gone ? s.dispose() : (stage = s));
+    const want3d = finals?.length > 0 && !root.classList.contains("reduce");
+    const startHero = () => {
+      if (want3d)
+        import("@/lib/phones3d")
+          .then((m) => m.startHero(main, finals))
+          .then(keep)
+          .catch(() => {}); // no WebGL: the CSS collage stays
+    };
+
     if (root.classList.contains("loader3d")) {
-      // First visit: the 3D loader (lib/loader3d.ts), then the rest of the intro.
-      const overlay = main.querySelector<HTMLElement>(".loader")!;
-      const { finals, cycle } = JSON.parse(overlay.dataset.shots ?? "{}");
+      // First visit: the 3D loader, whose phones become the hero's; then the rest of the intro.
       const fallback = () => {
         root.classList.remove("loader3d");
         playIntro(main).catch(() => root.classList.remove("intro"));
       };
-      if (!finals?.length) fallback();
+      if (!want3d) fallback();
       else
-        import("@/lib/loader3d")
+        import("@/lib/phones3d")
           .then((m) => m.playLoader(main, finals, cycle))
-          .then(() => playIntro(main, { collage: false, counter: false }))
+          .then((s) => {
+            keep(s);
+            return playIntro(main, { collage: false, counter: false });
+          })
           .catch(fallback);
     } else if (root.classList.contains("intro")) {
       // Opening the site on the home page plays the intro (see lib/intro.ts).
@@ -82,7 +98,13 @@ export function Home({ lang, t, home, site }: Props) {
       main.style.opacity = "1";
     }
     motionStore.visited = true;
-    return setupReveals(document);
+    if (!root.classList.contains("loader3d")) startHero();
+    const stopReveals = setupReveals(document);
+    return () => {
+      gone = true;
+      stage?.dispose();
+      stopReveals();
+    };
   }, []);
 
   const links = [
@@ -113,6 +135,7 @@ export function Home({ lang, t, home, site }: Props) {
         000
       </div>
       <div className="loader" aria-hidden="true" data-shots={JSON.stringify({ finals, cycle })}>
+        <div className="loader-bg" />
         <div className="loader-meta">
           <span className="loader-name">
             <span>{site.name}</span>
