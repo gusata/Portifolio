@@ -71,7 +71,7 @@ export function CaseStudy({ p, next, lang, t }: Props) {
             {t.allWork}
           </Link>
         </div>
-        <div ref={coverRef} className="media case-cover">
+        <div ref={coverRef} className="media case-cover" data-kind={p.kind}>
           <ProjectMedia p={p} />
         </div>
       </div>

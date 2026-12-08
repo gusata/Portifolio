@@ -42,6 +42,7 @@ export function Shell({ children, lang, t, site, thumbs, lastUpdated }: Props) {
   const thumbRef = useRef<HTMLDivElement>(null);
   const [thumb, setThumb] = useState<ThumbInfo | null>(thumbs[0] ?? null);
   const [time, setTime] = useState("");
+  const [menuOpen, setMenuOpen] = useState(false);
 
   // Everything the animation loop touches lives in refs, not state.
   const els = useRef({ depth: [] as HTMLElement[], scale: [] as HTMLElement[], tilt: [] as HTMLElement[] });
@@ -256,6 +257,19 @@ export function Shell({ children, lang, t, site, thumbs, lastUpdated }: Props) {
     return () => cancelAnimationFrame(raf);
   }, []);
 
+  // Mobile menu: lock the page behind it and close on Escape.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const root = document.documentElement;
+    root.classList.add("menu-open");
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenuOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      root.classList.remove("menu-open");
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [menuOpen]);
+
   const toggleTheme = () => {
     const root = document.documentElement;
     const next = root.dataset.theme === "dark" ? "light" : "dark";
@@ -281,6 +295,12 @@ export function Shell({ children, lang, t, site, thumbs, lastUpdated }: Props) {
     document.cookie = `lang=${otherLang}; path=/; max-age=31536000; samesite=lax`;
   };
   const home = `/${lang}`;
+  const navItems = [
+    { label: t.work, href: `${home}#work`, section: "work" },
+    { label: t.writing, href: `${home}/writing`, section: null },
+    { label: t.about, href: `${home}#about`, section: "about" },
+    { label: t.contact, href: `${home}#contact`, section: "contact" },
+  ];
   const links = [
     { label: "GitHub", href: site.github, external: true },
     { label: "LinkedIn", href: site.linkedin, external: true },
@@ -296,18 +316,16 @@ export function Shell({ children, lang, t, site, thumbs, lastUpdated }: Props) {
             {site.shortName}
           </Link>
           <nav className="nav">
-            <Link href={`${home}#work`} className="nav-link hide-sm" onClick={toSection("work")}>
-              {t.work}
-            </Link>
-            <Link href={`${home}/writing`} className="nav-link hide-sm">
-              {t.writing}
-            </Link>
-            <Link href={`${home}#about`} className="nav-link hide-sm" onClick={toSection("about")}>
-              {t.about}
-            </Link>
-            <Link href={`${home}#contact`} className="nav-link" onClick={toSection("contact")}>
-              {t.contact}
-            </Link>
+            {navItems.map((n) => (
+              <Link
+                key={n.href}
+                href={n.href}
+                className="nav-link hide-sm"
+                onClick={n.section ? toSection(n.section) : undefined}
+              >
+                {n.label}
+              </Link>
+            ))}
             <Link
               href={switchHref}
               hrefLang={otherLang}
@@ -330,9 +348,50 @@ export function Shell({ children, lang, t, site, thumbs, lastUpdated }: Props) {
                 <span className="ti-cut" />
               </span>
             </button>
+            <button
+              type="button"
+              className="menu-btn show-sm"
+              aria-expanded={menuOpen}
+              aria-controls="site-menu"
+              aria-label={menuOpen ? t.closeMenu : t.menu}
+              onClick={() => setMenuOpen((o) => !o)}
+            >
+              <span />
+              <span />
+            </button>
           </nav>
         </div>
       </header>
+
+      <div id="site-menu" className="menu" data-open={menuOpen} inert={!menuOpen}>
+        <nav className="menu-links">
+          {navItems.map((n, i) => (
+            <Link
+              key={n.href}
+              href={n.href}
+              style={{ "--i": i } as React.CSSProperties}
+              onClick={(e) => {
+                setMenuOpen(false);
+                // Unlock scrolling now, so the jump to the section is not blocked.
+                document.documentElement.classList.remove("menu-open");
+                if (n.section) toSection(n.section)(e);
+              }}
+            >
+              {n.label}
+            </Link>
+          ))}
+        </nav>
+        <div className="menu-foot" style={{ "--i": navItems.length } as React.CSSProperties}>
+          <a href={`mailto:${site.email}`}>{site.email}</a>
+          <div>
+            {links.map((l) => (
+              <a key={l.label} href={l.href!} target={l.external ? "_blank" : undefined} rel={l.external ? "noopener" : undefined}>
+                {l.label}
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
 
       {children}
 

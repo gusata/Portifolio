@@ -21,6 +21,19 @@ const PHONE_SPOTS = [
   { depth: 0.9, left: "35.5%", top: "0%", z: 3, rot: 1.5 },
   { depth: 0.4, left: "69%", top: "11%", z: 2, rot: 3 },
 ];
+// On phones the screenshots are hidden and the phones get bigger, centred by how many there are.
+const PHONE_SPOTS_SM: Record<number, { left: string; top: string }[]> = {
+  1: [{ left: "30%", top: "2%" }],
+  2: [
+    { left: "13%", top: "6%" },
+    { left: "51%", top: "0%" },
+  ],
+  3: [
+    { left: "1%", top: "8%" },
+    { left: "33%", top: "0%" },
+    { left: "65%", top: "10%" },
+  ],
+};
 const SHOT_SPOTS = [
   { depth: 1, left: "3%", top: "75%", width: "58%", z: 4, rot: -1.5, shadow: "0 30px 50px -20px rgba(0,0,0,.5)" },
   { depth: 0.7, left: "61%", top: "69%", width: "37%", z: 5, rot: 2.5, shadow: "0 30px 50px -20px rgba(0,0,0,.45)" },
@@ -127,15 +140,25 @@ export function Home({ lang, t, home, site }: Props) {
         </div>
 
         <div className="collage-wrap" aria-hidden="true">
-          <div className="collage">
-            {home.collagePhones.slice(0, 3).map((ph, i) => {
+          <div className="collage" data-count={home.collagePhones.slice(0, 3).length}>
+            {home.collagePhones.slice(0, 3).map((ph, i, all) => {
               const s = PHONE_SPOTS[i];
+              const sm = PHONE_SPOTS_SM[all.length][i];
               return (
                 <div
                   key={i}
                   data-depth={s.depth}
-                  className="collage-item"
-                  style={{ left: s.left, top: s.top, width: "29%", zIndex: s.z }}
+                  className="collage-item collage-phone"
+                  style={
+                    {
+                      "--l": s.left,
+                      "--t": s.top,
+                      "--l-sm": sm.left,
+                      "--t-sm": sm.top,
+                      "--w-sm": all.length === 3 ? "34%" : "36%",
+                      zIndex: s.z,
+                    } as React.CSSProperties
+                  }
                 >
                   <div data-collage="">
                     <div style={{ transform: `rotate(${s.rot}deg)` }}>
@@ -195,7 +218,7 @@ function SelectedWork({ home, lang }: { home: HomeData; lang: Locale }) {
         {home.selected.map((p) => (
           <Link key={p.slug} data-card="" data-reveal="" href={`/${lang}/work/${p.slug}`} onClick={openProject} className="card">
             <div data-scalewrap="" className="scalewrap">
-              <div data-media="" className="media">
+              <div data-media="" className="media" data-kind={p.kind}>
                 <div className="zoom">
                   <ProjectMedia p={p} lazy />
                 </div>
