@@ -1496,3 +1496,10 @@ html.intro.reduce [data-collage] {
     grid-template-columns: 1fr;
   }
 }
+
+/* The contact footer is only on the home, so inner pages end with their own space. */
+.case,
+.writing-page,
+.article-page {
+  padding-bottom: 120px;
+}

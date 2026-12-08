@@ -336,39 +336,42 @@ export function Shell({ children, lang, t, site, thumbs, lastUpdated }: Props) {
 
       {children}
 
-      <footer id="contact" className="contact">
-        <h2 data-reveal="" className="contact-title">
-          {site.contactTitle}
-        </h2>
-        <div data-reveal="" className="contact-body">
-          <a data-mag="" href={`mailto:${site.email}`} className="contact-email">
-            {site.email}
-          </a>
-          <div className="contact-links">
-            {links.map((l) => (
-              <a
-                key={l.label}
-                data-mag=""
-                href={l.href!}
-                target={l.external ? "_blank" : undefined}
-                rel={l.external ? "noopener" : undefined}
-                className="link-hover"
-              >
-                {l.label}
-              </a>
-            ))}
+      {/* Contact footer only on the home; the "Contact" nav link goes to /<lang>#contact. */}
+      {isHome && (
+        <footer id="contact" className="contact">
+          <h2 data-reveal="" className="contact-title">
+            {site.contactTitle}
+          </h2>
+          <div data-reveal="" className="contact-body">
+            <a data-mag="" href={`mailto:${site.email}`} className="contact-email">
+              {site.email}
+            </a>
+            <div className="contact-links">
+              {links.map((l) => (
+                <a
+                  key={l.label}
+                  data-mag=""
+                  href={l.href!}
+                  target={l.external ? "_blank" : undefined}
+                  rel={l.external ? "noopener" : undefined}
+                  className="link-hover"
+                >
+                  {l.label}
+                </a>
+              ))}
+            </div>
           </div>
-        </div>
-        <div className="colophon mono">
-          <span>
-            {t.lastUpdated} {lastUpdated}
-          </span>
-          <span>São Paulo · {time}</span>
-          <span>
-            © {lastUpdated.slice(-4)} {site.name}
-          </span>
-        </div>
-      </footer>
+          <div className="colophon mono">
+            <span>
+              {t.lastUpdated} {lastUpdated}
+            </span>
+            <span>São Paulo · {time}</span>
+            <span>
+              © {lastUpdated.slice(-4)} {site.name}
+            </span>
+          </div>
+        </footer>
+      )}
 
       <div ref={thumbRef} className="thumb" aria-hidden="true">
         {thumb?.phone ? (
