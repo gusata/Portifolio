@@ -1,0 +1,42 @@
+title: Necromante
+draft: false
+year: '2026'
+category:
+  en: Mobile game
+  pt: Jogo mobile
+summary:
+  en: A pixel-art roguelite defense game where every enemy you kill joins your army.
+  pt: Um roguelite de defesa em pixel art onde cada inimigo que você derrota entra para o seu exército.
+tags:
+  - GAME
+  - MOBILE
+  - PIXEL ART
+stack:
+  - TypeScript
+  - Phaser 3
+  - Capacitor
+cover:
+  discriminant: phones
+  value:
+    shots:
+      - image: /assets/projects/necromante/shot-1.png
+        dark: true
+    backdrop: /assets/projects/necromante/backdrop.png
+web: []
+problem:
+  en: Defense games usually ask you to place towers and wait. I wanted one input that is attack, defense and score at the same time.
+  pt: Jogos de defesa costumam pedir que você posicione torres e espere. Eu queria um único comando que fosse ataque, defesa e pontuação ao mesmo tempo.
+built:
+  en: The necromancer never leaves the altar. You drag a circle across the field, and every enemy that dies inside it rises as undead to fight for you — the army is your shield, your ammunition and your score.
+  pt: O necromante nunca sai do altar. Você arrasta um círculo pelo campo, e todo inimigo que morre dentro dele volta como morto-vivo para lutar por você — o exército é o seu escudo, a sua munição e a sua pontuação.
+role:
+  en: Solo — game design, code, and procedural art and audio.
+  pt: Sozinho — game design, código e arte e áudio procedurais.
+outcome:
+  - en: All art, sound and music generated in code
+    pt: Toda a arte, os sons e a música gerados em código
+  - en: Shipped to mobile with Capacitor
+    pt: Publicado para celular com Capacitor
+links:
+  - label: Play Store
+    href: ''

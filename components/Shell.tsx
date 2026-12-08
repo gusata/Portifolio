@@ -5,19 +5,42 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { EASE, motionStore, reducedMotion } from "@/lib/motion";
-import { projects, type Project } from "@/lib/projects";
-import { site } from "@/lib/site";
+import type { Dict, Locale } from "@/lib/i18n";
 import { IPhone } from "./IPhone";
 
 type Mag = { x: number; y: number; tx: number; ty: number };
 
-export function Shell({ children }: { children: ReactNode }) {
+/** What the cursor preview needs to know about each project. */
+export type ThumbInfo = { slug: string; thumb: string; phone: { src: string; dark: boolean } | null };
+
+export type ShellSite = {
+  name: string;
+  shortName: string;
+  email: string;
+  github: string | null;
+  linkedin: string | null;
+  resume: string | null;
+  contactTitle: string;
+};
+
+type Props = {
+  children: ReactNode;
+  lang: Locale;
+  t: Dict;
+  site: ShellSite;
+  thumbs: ThumbInfo[];
+  lastUpdated: string;
+};
+
+export function Shell({ children, lang, t, site, thumbs, lastUpdated }: Props) {
   const pathname = usePathname();
-  const isHome = pathname === "/";
+  const isHome = /^\/(en|pt)\/?$/.test(pathname);
+  const otherLang: Locale = lang === "en" ? "pt" : "en";
+  const switchHref = pathname.replace(/^\/(en|pt)(?=\/|$)/, "/" + otherLang) || "/" + otherLang;
 
   const headerRef = useRef<HTMLElement>(null);
   const thumbRef = useRef<HTMLDivElement>(null);
-  const [thumb, setThumb] = useState<Project>(projects[1]);
+  const [thumb, setThumb] = useState<ThumbInfo | null>(thumbs[0] ?? null);
   const [time, setTime] = useState("");
 
   // Everything the animation loop touches lives in refs, not state.
@@ -27,6 +50,11 @@ export function Shell({ children }: { children: ReactNode }) {
   const mags = useRef(new Map<HTMLElement, Mag>());
   const hov = useRef<{ row?: HTMLElement | null; card?: HTMLElement | null; mag?: HTMLElement | null }>({});
   const homeRef = useRef(isHome);
+  const thumbsRef = useRef(thumbs);
+
+  useEffect(() => {
+    thumbsRef.current = thumbs;
+  }, [thumbs]);
 
   // Clock in the footer.
   useEffect(() => {
@@ -65,8 +93,9 @@ export function Shell({ children }: { children: ReactNode }) {
     const enter = (k: "row" | "card" | "mag", el: HTMLElement) => {
       const R = reducedMotion();
       if (k === "row") {
-        const p = projects.find((x) => x.slug === el.dataset.slug);
-        if (p) setThumb(p);
+        const p = thumbsRef.current.find((x) => x.slug === el.dataset.slug);
+        if (!p) return;
+        setThumb(p);
         th.current.on = !matchMedia("(hover: none)").matches;
       } else if (k === "card") {
         const tags = el.querySelectorAll<HTMLElement>("[data-tag]");
@@ -248,27 +277,49 @@ export function Shell({ children }: { children: ReactNode }) {
     [],
   );
 
-  const thumbPhone = thumb.kind === "phones" && thumb.phones?.[0];
+  const rememberLang = () => {
+    document.cookie = `lang=${otherLang}; path=/; max-age=31536000; samesite=lax`;
+  };
+  const home = `/${lang}`;
+  const links = [
+    { label: "GitHub", href: site.github, external: true },
+    { label: "LinkedIn", href: site.linkedin, external: true },
+    { label: t.resume, href: site.resume, external: false },
+  ].filter((l) => l.href);
 
   return (
     <>
       <header ref={headerRef} className="site-header" data-scrolled="false">
         <div className="nav-bg" />
         <div className="nav-inner">
-          <Link href="/" className="brand" onClick={toSection("top")}>
+          <Link href={home} className="brand" onClick={toSection("top")}>
             {site.shortName}
           </Link>
           <nav className="nav">
-            <Link href="/#work" className="nav-link" onClick={toSection("work")}>
-              Work
+            <Link href={`${home}#work`} className="nav-link hide-sm" onClick={toSection("work")}>
+              {t.work}
             </Link>
-            <Link href="/#about" className="nav-link" onClick={toSection("about")}>
-              About
+            <Link href={`${home}/writing`} className="nav-link hide-sm">
+              {t.writing}
             </Link>
-            <Link href="/#contact" className="nav-link" onClick={toSection("contact")}>
-              Contact
+            <Link href={`${home}#about`} className="nav-link hide-sm" onClick={toSection("about")}>
+              {t.about}
             </Link>
-            <button type="button" className="theme-btn" data-mag="" onClick={toggleTheme} aria-label="Toggle dark mode">
+            <Link href={`${home}#contact`} className="nav-link" onClick={toSection("contact")}>
+              {t.contact}
+            </Link>
+            <Link
+              href={switchHref}
+              hrefLang={otherLang}
+              className="lang-btn"
+              data-mag=""
+              onClick={rememberLang}
+              aria-label={t.switchTo}
+              title={t.switchTo}
+            >
+              {t.switchLabel}
+            </Link>
+            <button type="button" className="theme-btn" data-mag="" onClick={toggleTheme} aria-label={t.toggleTheme}>
               <span className="ti">
                 <span className="ti-rays">
                   {[0, 45, 90, 135, 180, 225, 270, 315].map((d) => (
@@ -287,41 +338,48 @@ export function Shell({ children }: { children: ReactNode }) {
 
       <footer id="contact" className="contact">
         <h2 data-reveal="" className="contact-title">
-          Let&apos;s build something.
+          {site.contactTitle}
         </h2>
         <div data-reveal="" className="contact-body">
           <a data-mag="" href={`mailto:${site.email}`} className="contact-email">
             {site.email}
           </a>
           <div className="contact-links">
-            <a data-mag="" href={site.github} target="_blank" rel="noopener" className="link-hover">
-              GitHub
-            </a>
-            <a data-mag="" href={site.linkedin} target="_blank" rel="noopener" className="link-hover">
-              LinkedIn
-            </a>
-            <a data-mag="" href={site.resume} className="link-hover">
-              Resume
-            </a>
+            {links.map((l) => (
+              <a
+                key={l.label}
+                data-mag=""
+                href={l.href!}
+                target={l.external ? "_blank" : undefined}
+                rel={l.external ? "noopener" : undefined}
+                className="link-hover"
+              >
+                {l.label}
+              </a>
+            ))}
           </div>
         </div>
         <div className="colophon mono">
-          <span>Last updated {site.lastUpdated}</span>
+          <span>
+            {t.lastUpdated} {lastUpdated}
+          </span>
           <span>São Paulo · {time}</span>
-          <span>© 2026 {site.name}</span>
+          <span>
+            © {lastUpdated.slice(-4)} {site.name}
+          </span>
         </div>
       </footer>
 
       <div ref={thumbRef} className="thumb" aria-hidden="true">
-        {thumbPhone ? (
+        {thumb?.phone ? (
           <div className="thumb-phone">
-            <IPhone src={thumbPhone.src} dark={thumbPhone.dark} />
+            <IPhone src={thumb.phone.src} dark={thumb.phone.dark} />
           </div>
-        ) : (
+        ) : thumb ? (
           <div className="thumb-card">
             <img src={thumb.thumb} alt="" />
           </div>
-        )}
+        ) : null}
       </div>
     </>
   );

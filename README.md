@@ -1,22 +1,21 @@
 # Gustavo Sanches Galeazzi — Portfolio
 
-Personal portfolio built with Next.js (App Router), React and plain CSS.
+Bilingual (EN/PT) portfolio built with Next.js, plain CSS and [Keystatic](https://keystatic.com) as the editor.
 
 ```bash
 npm install
-npm run dev     # http://localhost:3000
-npm run build   # static pages for / and /work/[slug]
+npm run dev     # site at http://localhost:3000, editor at /keystatic
+npm run build
 ```
 
-## Where things live
+All content (home, about, projects, articles) is edited at `/keystatic` and stored in `content/`.
+Setting up the online editor and its Google login: see [docs/EDITOR.md](docs/EDITOR.md).
 
-- `lib/site.ts` — name, email and the GitHub / LinkedIn / Resume links.
-- `lib/projects.ts` — every project, its case-study text, screenshots and links, plus the stack list.
-- `components/Home.tsx` — hero, selected work, all projects and about.
-- `components/CaseStudy.tsx` — the `/work/[slug]` page.
-- `components/Shell.tsx` — header, theme toggle, footer, cursor preview and the shared animation loop.
-- `app/globals.css` — all styles; light and dark tokens at the top.
-- `public/assets/` — screenshots and the profile photo.
+## Code
 
-To add a project, put its screenshots in `public/assets/` and add an entry to `projects` in `lib/projects.ts`.
-Set `featured: true` to show it as a large card in Selected work.
+- `app/[lang]/`: pages for `/en` and `/pt` (home, `work/[slug]`, `writing`, `writing/[slug]`, `rss.xml`).
+- `app/keystatic`, `app/api/keystatic`: the editor.
+- `proxy.ts`: sends `/` to `/en` or `/pt` from the saved choice or the browser language.
+- `lib/content.ts`: reads and localizes content. `lib/i18n.ts`: interface text.
+- `components/Shell.tsx`: header, language and theme switches, footer, cursor preview and animation loop.
+- `app/globals.css`: all styles; light and dark tokens at the top.

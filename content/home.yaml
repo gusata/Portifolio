@@ -1,0 +1,50 @@
+sections:
+  - work
+  - writing
+  - index
+  - about
+available: true
+availableText:
+  en: Available for work
+  pt: Disponível para trabalho
+lede:
+  en: Full-stack developer building web, mobile and healthcare software. Based in São Paulo, Brazil — open to remote work.
+  pt: Desenvolvedor full-stack criando software web, mobile e de saúde. Em São Paulo, Brasil — aberto a trabalho remoto.
+collagePhones:
+  - image: /assets/home/phone-1.png
+    dark: true
+  - image: /assets/home/phone-2.png
+    dark: false
+  - image: /assets/home/phone-3.png
+    dark: true
+collageShots:
+  - /assets/home/shot-1.png
+  - /assets/home/shot-2.png
+workTitle:
+  en: Selected work
+  pt: Trabalhos selecionados
+workRange: 2023 — 2026
+selectedWork:
+  - workoutpro
+  - ghosty
+  - shelf
+  - necromante
+  - sinal
+  - find-the-frawgy
+writingTitle:
+  en: Writing
+  pt: Artigos
+writingCount: 5
+indexTitle:
+  en: All projects
+  pt: Todos os projetos
+indexMode: manual
+indexList:
+  - workoutpro
+  - ghosty
+  - shelf
+  - necromante
+  - sinal
+  - find-the-frawgy
+  - one-pixel
+  - leia

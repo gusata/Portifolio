@@ -1,0 +1,99 @@
+name: Gustavo Sanches Galeazzi
+shortName: Gustavo Galeazzi
+email: gustavosgaleazzi@gmail.com
+github: https://github.com/gusata
+linkedin: ''
+resumeUrl: ''
+seoTitle:
+  en: Gustavo Sanches Galeazzi — Full-Stack Developer (React, Vue, Laravel, Python) · São Paulo, Brazil
+  pt: Gustavo Sanches Galeazzi — Desenvolvedor Full-Stack (React, Vue, Laravel, Python) · São Paulo
+seoDescription:
+  en: Gustavo Sanches Galeazzi is a full-stack developer in São Paulo, Brazil, building healthcare and telemedicine software, mobile apps and games with TypeScript, React, Vue, Laravel and Python. Open to remote work, including US hours.
+  pt: Gustavo Sanches Galeazzi é desenvolvedor full-stack em São Paulo, criando software de saúde e telemedicina, apps mobile e jogos com TypeScript, React, Vue, Laravel e Python. Aberto a trabalho remoto.
+photo: /assets/site/photo.jpg
+aboutIntro:
+  en: I'm Gustavo Sanches Galeazzi, a full-stack developer based in Diadema, São Paulo, Brazil. I build healthcare and telemedicine software with TypeScript, Vue, React, Laravel and Python, and I own features end to end — from the issue to a tested, documented branch.
+  pt: Sou Gustavo Sanches Galeazzi, desenvolvedor full-stack em Diadema, São Paulo. Crio software de saúde e telemedicina com TypeScript, Vue, React, Laravel e Python, e cuido das funcionalidades de ponta a ponta — da issue até uma branch testada e documentada.
+aboutMore:
+  en: Outside of work I design and ship my own products across web, mobile, desktop and games, with a focus on testing, CI and clear documentation. I use AI coding agents every day and review every change they make.
+  pt: Fora do trabalho, desenho e publico meus próprios produtos — web, mobile, desktop e jogos —, com foco em testes, CI e documentação clara. Uso agentes de IA para programar todos os dias e reviso cada mudança que eles fazem.
+jobs:
+  - title:
+      en: Full-Stack Developer
+      pt: Desenvolvedor Full-Stack
+    org: Grupo DirectWeb
+    items:
+      - en: 'Built the in-person emergency-care module for a multi-institution telemedicine platform, now in production: stage-based patient queues, a step-by-step nurse triage wizard and a physician record screen.'
+        pt: 'Construí o módulo de pronto-atendimento presencial de uma plataforma de telemedicina com várias instituições, hoje em produção: filas de pacientes por etapa, um assistente de triagem de enfermagem passo a passo e a tela de prontuário médico.'
+      - en: Designed and built, solo, a real-time system that measures heart and respiratory rate from the camera — Python, OpenCV, MediaPipe, FastAPI WebSockets and Vue/Quasar.
+        pt: Projetei e construí, sozinho, um sistema em tempo real que mede frequência cardíaca e respiratória pela câmera — Python, OpenCV, MediaPipe, WebSockets com FastAPI e Vue/Quasar.
+      - en: Digitized the Manchester Triage protocol with a Python generator that turns clinical documents into 53 flowcharts and 1,446 discriminators.
+        pt: Digitalizei o Protocolo de Manchester com um gerador em Python que transforma documentos clínicos em 53 fluxogramas e 1.446 discriminadores.
+      - en: Migrated profile photos and documents to S3-compatible storage, added a camera and microphone check to WebRTC video calls, and shipped features for a multi-tenant health app (Laravel API, Vue 3/Quasar, Capacitor).
+        pt: Migrei fotos de perfil e documentos para armazenamento compatível com S3, adicionei teste de câmera e microfone às videochamadas WebRTC e entreguei funcionalidades para um app de saúde multi-tenant (API em Laravel, Vue 3/Quasar, Capacitor).
+  - title:
+      en: AI & Python Intern
+      pt: Estagiário de IA e Python
+    org: Tecnogera
+    items:
+      - en: Built an OCR system that identifies company assets from images and classifies them in the internal system.
+        pt: Construí um sistema de OCR que identifica patrimônios da empresa a partir de imagens e os classifica no sistema interno.
+      - en: Won an internal company award, selected over 10+ competing projects.
+        pt: Ganhei um prêmio interno da empresa, escolhido entre mais de 10 projetos concorrentes.
+facts:
+  - k:
+      en: Education
+      pt: Formação
+    v:
+      en: Technologist in Systems Analysis and Development, FATEC São Caetano do Sul · Technical diploma, ETEC Jorge Street
+      pt: Tecnólogo em Análise e Desenvolvimento de Sistemas, FATEC São Caetano do Sul · Técnico, ETEC Jorge Street
+  - k:
+      en: Awards
+      pt: Prêmios
+    v:
+      en: 1st place, 57th Excute (LEIA) · Internal innovation award, Tecnogera
+      pt: 1º lugar, 57ª Excute (LEIA) · Prêmio interno de inovação, Tecnogera
+  - k:
+      en: Languages
+      pt: Idiomas
+    v:
+      en: Portuguese (native) · English (C1) · Spanish (conversational)
+      pt: Português (nativo) · Inglês (C1) · Espanhol (conversação)
+  - k:
+      en: Availability
+      pt: Disponibilidade
+    v:
+      en: Remote, including US hours · Open to relocation
+      pt: Remoto, inclusive em horário dos EUA · Aberto a mudança
+stack:
+  - k:
+      en: Languages
+      pt: Linguagens
+    v: TypeScript, JavaScript, Python, PHP, Rust, Lua
+  - k:
+      en: Front end
+      pt: Front-end
+    v: React, Next.js, Vue 3, Quasar, Vite
+  - k:
+      en: Back end
+      pt: Back-end
+    v: Laravel, FastAPI, Node.js, Supabase, WebSockets, WebRTC, S3
+  - k:
+      en: Mobile & desktop
+      pt: Mobile e desktop
+    v: Capacitor, Android, Wear OS, Tauri 2
+  - k:
+      en: AI & vision
+      pt: IA e visão
+    v: OpenCV, MediaPipe, OCR, AI coding agents
+  - k:
+      en: Games
+      pt: Jogos
+    v: Phaser 3, Defold
+  - k:
+      en: Quality
+      pt: Qualidade
+    v: Vitest, Playwright, CI, technical documentation
+contactTitle:
+  en: Let's build something.
+  pt: Vamos construir algo.

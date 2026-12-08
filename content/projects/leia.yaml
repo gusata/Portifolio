@@ -1,0 +1,36 @@
+title: LEIA
+draft: false
+year: '2023'
+category:
+  en: Web · AI
+  pt: Web · IA
+summary:
+  en: An AI code documentation tool — 1st place at the 57th Excute.
+  pt: Um documentador de código com IA — 1º lugar na 57ª Excute.
+tags:
+  - WEB
+  - AI
+stack:
+  - React
+  - JavaScript
+  - AI
+cover:
+  discriminant: image
+  value:
+    image: /assets/projects/leia/cover.png
+web: []
+problem:
+  en: Documentation is the first thing cut when a deadline lands, and the last thing anyone trusts.
+  pt: Documentação é a primeira coisa cortada quando o prazo aperta, e a última em que alguém confia.
+built:
+  en: A React app that reads source code and generates documentation with AI, built as a team project at ETEC Jorge Street.
+  pt: Um app em React que lê código-fonte e gera documentação com IA, feito em equipe na ETEC Jorge Street.
+role:
+  en: Team project — front end in React.
+  pt: Projeto em equipe — front-end em React.
+outcome:
+  - en: 1st place at the 57th Excute
+    pt: 1º lugar na 57ª Excute
+links:
+  - label: GitHub
+    href: https://github.com/gusata/LEIA

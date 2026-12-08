@@ -4,16 +4,18 @@
 import Link from "next/link";
 import { useLayoutEffect, useRef, type MouseEvent } from "react";
 import { captureRect, EASE, motionStore, reducedMotion, setupReveals } from "@/lib/motion";
-import { nextProject, type Project } from "@/lib/projects";
+import type { Project } from "@/lib/content";
+import type { Dict, Locale } from "@/lib/i18n";
 import { IPhone } from "./IPhone";
 import { ProjectMedia } from "./ProjectMedia";
 
-export function CaseStudy({ p }: { p: Project }) {
+type Props = { p: Project; next: Project; lang: Locale; t: Dict };
+
+export function CaseStudy({ p, next, lang, t }: Props) {
   const mainRef = useRef<HTMLElement>(null);
   const coverRef = useRef<HTMLDivElement>(null);
-  const next = nextProject(p.slug);
-  const alt = `${p.title} screenshot`;
-  const gallery = (p.phones?.length ?? 0) > 1;
+  const alt = `${p.title} — ${p.cat}`;
+  const gallery = p.phones.length > 1;
 
   useLayoutEffect(() => {
     const main = mainRef.current!;
@@ -65,8 +67,8 @@ export function CaseStudy({ p }: { p: Project }) {
     <main ref={mainRef} className="case">
       <div className="wrap">
         <div data-fade="" className="narrow" style={{ marginBottom: 20 }}>
-          <Link href="/#work" className="mono back">
-            ← All work
+          <Link href={`/${lang}#work`} className="mono back">
+            {t.allWork}
           </Link>
         </div>
         <div ref={coverRef} className="media case-cover">
@@ -90,19 +92,25 @@ export function CaseStudy({ p }: { p: Project }) {
           </div>
         </header>
 
-        <Block label="Problem">
-          <p>{p.problem}</p>
-        </Block>
-        <Block label="What I built">
-          <p>{p.built}</p>
-        </Block>
-        <Block label="My role">
-          <p>{p.role}</p>
-        </Block>
-        <Block label="Stack">
+        {p.problem && (
+          <Block label={t.problem}>
+            <p>{p.problem}</p>
+          </Block>
+        )}
+        {p.built && (
+          <Block label={t.built}>
+            <p>{p.built}</p>
+          </Block>
+        )}
+        {p.role && (
+          <Block label={t.role}>
+            <p>{p.role}</p>
+          </Block>
+        )}
+        <Block label={t.stack}>
           <p className="stack">{p.stack.join(" · ")}</p>
         </Block>
-        <Block label="Outcome">
+        <Block label={t.outcome}>
           <ul className="outcome">
             {p.outcome.map((o) => (
               <li key={o}>
@@ -116,7 +124,7 @@ export function CaseStudy({ p }: { p: Project }) {
 
       {gallery && (
         <div data-fade="" className="gallery">
-          {p.phones!.map((ph) => (
+          {p.phones.map((ph) => (
             <div key={ph.src} className="gallery-cell">
               <div className="gallery-phone">
                 <IPhone src={ph.src} dark={ph.dark} alt={alt} />
@@ -126,37 +134,41 @@ export function CaseStudy({ p }: { p: Project }) {
         </div>
       )}
 
-      {p.web && p.web.length > 0 && (
+      {p.web.length > 0 && (
         <div className="web-shots">
           {p.web.map((w) => (
-            <img key={w} data-fade="" src={w} alt={`${p.title} on desktop`} loading="lazy" />
+            <img key={w} data-fade="" src={w} alt={`${p.title} ${t.onDesktop}`} loading="lazy" />
           ))}
         </div>
       )}
 
+      {p.links.length > 0 && (
       <div data-fade="" className="case-links">
         {p.links.map((l) => (
-          <a key={l.label} data-mag="" href={l.href} className="pill-link">
+          <a key={l.label} data-mag="" href={l.href} target="_blank" rel="noopener" className="pill-link">
             {l.label}
             <span aria-hidden="true">↗</span>
           </a>
         ))}
       </div>
+      )}
 
+      {next.slug !== p.slug && (
       <div className="next-wrap">
-        <Link data-fade="" href={`/work/${next.slug}`} onClick={openNext} className="next">
+        <Link data-fade="" href={`/${lang}/work/${next.slug}`} onClick={openNext} className="next">
           <div className="next-text">
-            <span className="mono">Next project</span>
+            <span className="mono">{t.nextProject}</span>
             <span className="next-title">{next.title}</span>
             <span className="next-sub">
               {next.cat} · {next.year}
             </span>
           </div>
           <div data-media="" className="next-media">
-            <img src={next.thumb} alt={`${next.title} screenshot`} />
+            <img src={next.thumb} alt={`${next.title} — ${next.cat}`} />
           </div>
         </Link>
       </div>
+      )}
     </main>
   );
 }

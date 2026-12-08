@@ -1,0 +1,85 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { MarkdocBody } from "@/components/Markdoc";
+import { PageFx } from "@/components/PageFx";
+import { getPost, getPosts } from "@/lib/content";
+import { dict, formatDate, locales, type Locale } from "@/lib/i18n";
+
+type Props = { params: Promise<{ lang: string; slug: string }> };
+
+export const dynamicParams = false;
+export async function generateStaticParams() {
+  const out: { lang: string; slug: string }[] = [];
+  for (const lang of locales) for (const p of await getPosts(lang)) out.push({ lang, slug: p.slug });
+  // Next needs at least one path per segment to build the route.
+  return out.length ? out : [{ lang: "en", slug: "_" }];
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { lang, slug } = await params;
+  const post = await getPost(slug, lang as Locale);
+  if (!post) return {};
+  const { meta } = post;
+  return {
+    title: meta.title,
+    description: meta.summary,
+    openGraph: {
+      type: "article",
+      title: meta.title,
+      description: meta.summary,
+      publishedTime: meta.date,
+      images: meta.cover ? [meta.cover] : undefined,
+    },
+    alternates: {
+      canonical: `/${meta.lang}/writing/${slug}`,
+      languages: { en: `/en/writing/${slug}`, "pt-BR": `/pt/writing/${slug}` },
+    },
+  };
+}
+
+export default async function Page({ params }: Props) {
+  const { lang: l, slug } = await params;
+  const lang = l as Locale;
+  const post = await getPost(slug, lang);
+  if (!post) notFound();
+  const { meta, node, next } = post;
+  const t = dict[lang];
+
+  return (
+    <main className="article-page">
+      <PageFx id={`${lang}-${slug}`} />
+      <div data-fade="" style={{ marginBottom: 20 }}>
+        <Link href={`/${lang}/writing`} className="mono back">
+          {t.allWriting}
+        </Link>
+      </div>
+      <article lang={meta.lang === "pt" ? "pt-BR" : "en"}>
+        <header data-fade="" className="case-header">
+          <span className="mono">
+            {formatDate(meta.date, lang)} · {t.readingTime.replace("{n}", String(meta.minutes))}
+            {meta.lang !== lang && <> · {t.onlyIn}</>}
+            {meta.draft && <> · {t.draft}</>}
+          </span>
+          <h1 className="case-title article-title">{meta.title}</h1>
+          {meta.summary && <p className="case-one">{meta.summary}</p>}
+        </header>
+        <div data-fade="" className="article-body">
+          <MarkdocBody node={node} />
+        </div>
+      </article>
+
+      {next && (
+        <div style={{ marginTop: 96 }}>
+          <Link data-fade="" href={`/${lang}/writing/${next.slug}`} className="next next-post">
+            <div className="next-text">
+              <span className="mono">{t.nextArticle}</span>
+              <span className="next-title">{next.title}</span>
+              <span className="next-sub">{formatDate(next.date, lang)}</span>
+            </div>
+          </Link>
+        </div>
+      )}
+    </main>
+  );
+}

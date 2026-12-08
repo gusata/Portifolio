@@ -1,0 +1,42 @@
+title: ONE PIXEL
+draft: false
+year: '2026'
+category:
+  en: Mobile game
+  pt: Jogo mobile
+summary:
+  en: A minimalist survival arcade where you are a single pixel.
+  pt: Um arcade de sobrevivência minimalista em que você é um único pixel.
+tags:
+  - GAME
+  - MOBILE
+  - ARCADE
+stack:
+  - Defold
+  - Lua
+cover:
+  discriminant: phones
+  value:
+    shots:
+      - image: /assets/projects/one-pixel/shot-1.png
+        dark: true
+      - image: /assets/projects/one-pixel/shot-2.png
+        dark: true
+web: []
+problem:
+  en: Arcade games keep piling on mechanics. I wanted to see how far one pixel and one rule could go.
+  pt: Jogos de arcade vivem empilhando mecânicas. Eu queria ver até onde um pixel e uma regra conseguiam ir.
+built:
+  en: Dodge procedurally generated obstacles and build combos with near misses while the camera zooms out and the world opens up. Includes a daily challenge, collectible skins and rare events.
+  pt: Desvie de obstáculos gerados proceduralmente e faça combos passando raspando, enquanto a câmera se afasta e o mundo se abre. Tem desafio diário, skins colecionáveis e eventos raros.
+role:
+  en: Solo — design and code.
+  pt: Sozinho — design e código.
+outcome:
+  - en: Procedural obstacle generation
+    pt: Geração procedural de obstáculos
+  - en: Daily challenge, skins and rare events
+    pt: Desafio diário, skins e eventos raros
+links:
+  - label: Play Store
+    href: ''
