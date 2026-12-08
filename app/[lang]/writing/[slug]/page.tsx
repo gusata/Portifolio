@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { MarkdocBody } from "@/components/Markdoc";
+import { articleComponents } from "@/components/ArticleComponents";
 import { PageFx } from "@/components/PageFx";
 import { getPost, getPosts } from "@/lib/content";
 import { dict, formatDate, locales, type Locale } from "@/lib/i18n";
+import { compileArticle, makeImageResolver } from "@/lib/mdx";
 
 type Props = { params: Promise<{ lang: string; slug: string }> };
 
@@ -43,8 +44,15 @@ export default async function Page({ params }: Props) {
   const lang = l as Locale;
   const post = await getPost(slug, lang);
   if (!post) notFound();
-  const { meta, node, next } = post;
+  const { meta, version, images, showToc, next } = post;
   const t = dict[lang];
+  const { Content, toc } = await compileArticle(version.body, {
+    format: version.format,
+    images,
+    where: `${slug} (${version.lang})`,
+    lang: version.lang,
+  });
+  const components = articleComponents(lang, makeImageResolver(images));
 
   return (
     <main className="article-page">
@@ -64,8 +72,20 @@ export default async function Page({ params }: Props) {
           <h1 className="case-title article-title">{meta.title}</h1>
           {meta.summary && <p className="case-one">{meta.summary}</p>}
         </header>
+        {showToc && toc.length >= 3 && (
+          <nav data-fade="" className="toc" aria-label={t.toc}>
+            <span className="mono">{t.toc}</span>
+            <ol>
+              {toc.map((h) => (
+                <li key={h.id} className={h.depth === 3 ? "toc-sub" : undefined}>
+                  <a href={`#${h.id}`}>{h.text}</a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )}
         <div data-fade="" className="article-body">
-          <MarkdocBody node={node} />
+          <Content components={components} />
         </div>
       </article>
 
