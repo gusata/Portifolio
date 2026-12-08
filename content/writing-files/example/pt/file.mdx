@@ -1,0 +1,47 @@
+---
+title: Artigo de exemplo (arquivo .mdx)
+summary: Esta versão veio de um arquivo enviado. Título, resumo e data saíram do frontmatter.
+date: 2026-12-08
+---
+
+Este texto veio de um **arquivo .mdx** enviado no editor. Tudo que é Markdown funciona, e mais alguns componentes do site.
+
+## Markdown completo
+
+Tabelas, notas de rodapé[^1], ~~riscado~~ e listas de tarefas:
+
+- [x] Escrever o artigo
+- [ ] Revisar
+
+| Linguagem | Uso |
+| --- | --- |
+| TypeScript | Web e mobile |
+| Python | Visão computacional |
+
+[^1]: Assim fica uma nota de rodapé.
+
+## Código com cores
+
+```python
+def bpm(sinal, fps):
+    picos = encontrar_picos(sinal)
+    return len(picos) / (len(sinal) / fps) * 60
+```
+
+## Componentes
+
+<Callout type="tip" title="Dica">
+  Imagens com caminho relativo, como `./img/tela.png`, são achadas pelo nome em **Imagens do artigo**.
+</Callout>
+
+![Tela do Shelf](./img/tela.png "Uma imagem comum do Markdown")
+
+<IPhone src="tela.png" caption="A mesma imagem dentro do iPhone" />
+
+<Gallery images={["tela.png", "tela.png", "tela.png"]} />
+
+<ProjectCard slug="shelf" />
+
+<Callout type="warning">
+  Um `.mdx` com erro de sintaxe faz o deploy falhar. O site no ar continua na versão anterior.
+</Callout>

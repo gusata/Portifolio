@@ -18,6 +18,57 @@ Todo texto tem uma versão **English** e uma **Português**. Se uma ficar vazia,
 Para editar localmente, sem login: `npm run dev` e abra `http://localhost:3000/keystatic`.
 Nesse modo, as mudanças ficam nos arquivos da sua máquina e você faz o commit quando quiser.
 
+## Artigos
+
+Cada língua de um artigo pode vir de dois lugares:
+
+- **Texto**: escreva direto no editor.
+- **Arquivo (.md ou .mdx)**: envie um arquivo pronto. Se tiver arquivo, ele substitui o Texto naquela língua.
+
+Para uma língua não aparecer, deixe o título e o arquivo dela vazios. Se o artigo só existir em uma língua, o site mostra essa versão nas duas, com o aviso "só em inglês/português".
+
+### Frontmatter
+
+O arquivo pode começar com um bloco assim. Ele preenche os campos que você deixou vazios no editor (o que estiver no editor ganha):
+
+```md
+---
+title: Meu artigo
+summary: Uma frase sobre o artigo.
+date: 2026-12-08
+cover: capa.png
+draft: false
+---
+```
+
+### Imagens
+
+No arquivo, use o caminho que você quiser (`![](./img/foto.png)`). Depois suba a imagem em **Imagens do artigo** com o mesmo nome (`foto.png`). Pastas são ignoradas, só o nome conta. Links completos (`https://...`) funcionam sem isso.
+
+### O que funciona
+
+Markdown completo, nos dois jeitos: tabelas, notas de rodapé (`[^1]`), listas de tarefas (`- [x]`), ~~riscado~~ e links automáticos. Código entre ` ``` ` ganha cores (e o nome da linguagem) se você indicar a linguagem, ex: ` ```ts `.
+
+Com 3 ou mais subtítulos (`##` ou `###`), aparece um índice no topo. Dá para desligar em **Mostrar índice**.
+
+Só em `.mdx` (e no Texto do editor), estes componentes:
+
+```mdx
+<Callout type="tip" title="Dica">Texto.</Callout>      // type: note, tip ou warning
+<IPhone src="tela.png" dark caption="Legenda" />        // print dentro do iPhone
+<YouTube id="dQw4w9WgXcQ" />                             // ou o link inteiro
+<Gallery images={["a.png", "b.png", "c.png"]} />        // grade de imagens
+<ProjectCard slug="shelf" />                             // card de um projeto seu
+```
+
+Num `.md` esses componentes aparecem como texto. Use `.mdx` para eles.
+
+### Cuidados
+
+- O editor não mostra prévia do arquivo. Para conferir, rode `npm run dev` e abra o artigo.
+- Para mudar o arquivo, envie de novo.
+- Um `.mdx` com erro (ex: tag sem fechar) faz o deploy falhar. O site no ar continua na versão anterior até você corrigir. O erro na Vercel diz o artigo e a linha. Para destravar rápido, marque o artigo como Rascunho (rascunhos não entram no build) e corrija com calma.
+
 ---
 
 ## Configuração (uma vez só)
@@ -80,6 +131,7 @@ Assim, só a sua conta do Google consegue sequer abrir o editor.
 ## Onde as coisas ficam
 
 - `keystatic.config.ts`: os campos do editor.
-- `content/`: o conteúdo (YAML e `.mdoc`), escrito pelo editor.
+- `content/`: o conteúdo (YAML e `.mdx`), escrito pelo editor.
+- `content/writing-files/`: arquivos `.md`/`.mdx` enviados nos artigos.
 - `public/assets/`: imagens enviadas pelo editor.
 - `public/files/`: currículo em PDF.

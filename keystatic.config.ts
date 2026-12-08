@@ -27,16 +27,32 @@ const phoneShot = (directory: string) =>
 const articleBody = (label: string) =>
   fields.object(
     {
-      title: fields.text({ label: "Título" }),
-      summary: fields.text({ label: "Resumo", multiline: true, description: "Aparece na lista e no Google." }),
-      body: fields.markdoc({
+      title: fields.text({
+        label: "Título",
+        description: "Vazio: usa o title do frontmatter do arquivo, se houver.",
+      }),
+      summary: fields.text({
+        label: "Resumo",
+        multiline: true,
+        description: "Aparece na lista e no Google. Vazio: usa o summary do frontmatter.",
+      }),
+      file: fields.file({
+        label: "Arquivo (.md ou .mdx)",
+        description: "Opcional. Se tiver arquivo, ele substitui o texto abaixo nesta língua.",
+        directory: "content/writing-files",
+        publicPath: "/writing-files/",
+      }),
+      body: fields.mdx({
         label: "Texto",
         options: {
           image: { directory: "public/assets/writing", publicPath: "/assets/writing/" },
         },
       }),
     },
-    { label, description: "Deixe o título vazio se o artigo não tiver esta versão." },
+    {
+      label,
+      description: "Para não ter esta versão, deixe título e arquivo vazios.",
+    },
   );
 
 const sectionOptions = [
@@ -226,9 +242,34 @@ export default config({
           name: { label: "Nome interno", description: "Só para você e para a URL." },
           slug: { label: "URL", description: "Usado em /writing/…" },
         }),
-        date: fields.date({ label: "Data", defaultValue: { kind: "today" }, validation: { isRequired: true } }),
+        date: fields.date({
+          label: "Data",
+          defaultValue: { kind: "today" },
+          description: "Vazio: usa a date do frontmatter do arquivo.",
+        }),
         draft: fields.checkbox({ label: "Rascunho", description: "Rascunhos não aparecem no site." }),
-        cover: img("Capa (opcional)", "writing", "Usada ao compartilhar no LinkedIn."),
+        toc: fields.checkbox({
+          label: "Mostrar índice",
+          description: "Lista os subtítulos no topo, quando o artigo tem 3 ou mais.",
+          defaultValue: true,
+        }),
+        cover: img("Capa (opcional)", "writing", "Usada ao compartilhar no LinkedIn. Vazio: usa a cover do frontmatter."),
+        images: fields.array(
+          fields.object({
+            name: fields.text({
+              label: "Nome usado no arquivo",
+              description: "Exatamente como aparece no .md, ex: foto.png (pastas são ignoradas).",
+              validation: { length: { min: 1 } },
+            }),
+            image: img("Imagem", "writing"),
+          }),
+          {
+            label: "Imagens do artigo",
+            description: "Para arquivos enviados: suba aqui as imagens que o .md/.mdx usa, com o mesmo nome.",
+            slugField: "name",
+            itemLabel: (p) => p.fields.name.value || "Imagem",
+          },
+        ),
         en: articleBody("English"),
         pt: articleBody("Português"),
       },

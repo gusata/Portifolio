@@ -1,8 +1,11 @@
 import "server-only";
 import { createReader } from "@keystatic/core/reader";
+import fs from "node:fs/promises";
+import path from "node:path";
 import { cache } from "react";
 import config from "../keystatic.config";
 import { L, type Locale } from "./i18n";
+import { countWords, makeImageResolver, splitFrontmatter, type Frontmatter } from "./mdx";
 
 const reader = createReader(process.cwd(), config);
 
@@ -55,10 +58,7 @@ const rawProjects = cache(async () => {
 });
 const rawHome = cache(() => reader.singletons.home.readOrThrow());
 const rawSite = cache(() => reader.singletons.site.readOrThrow());
-const rawPosts = cache(async () => {
-  const all = await reader.collections.posts.all({ resolveLinkedFiles: true });
-  return all.filter((p) => showDrafts || !p.entry.draft);
-});
+const rawPosts = cache(() => reader.collections.posts.all({ resolveLinkedFiles: true }));
 
 /* ---------- projects ---------- */
 
@@ -122,60 +122,116 @@ export async function getProject(slug: string, lang: Locale) {
 
 type RawPost = Awaited<ReturnType<typeof rawPosts>>[number];
 
-function wordCount(node: unknown): number {
-  let n = 0;
-  const walk = (x: { type?: string; attributes?: { content?: unknown }; children?: unknown[] }) => {
-    if ((x.type === "text" || x.type === "code" || x.type === "fence") && typeof x.attributes?.content === "string")
-      n += x.attributes.content.split(/\s+/).filter(Boolean).length;
-    x.children?.forEach((c) => walk(c as typeof x));
-  };
-  walk(node as Parameters<typeof walk>[0]);
-  return n;
+/** One language of an article, with the file's frontmatter filling empty fields. */
+export type PostVersion = {
+  lang: Locale;
+  title: string;
+  summary: string;
+  body: string;
+  format: "md" | "mdx";
+  frontmatter: Frontmatter;
+};
+
+type LoadedPost = {
+  slug: string;
+  date: string;
+  draft: boolean;
+  toc: boolean;
+  cover: string | null;
+  images: Record<string, string>;
+  versions: Partial<Record<Locale, PostVersion>>;
+};
+
+const FILES_DIR = "content/writing-files";
+const FILES_PUBLIC = "/writing-files/";
+
+async function loadVersion(slug: string, lang: Locale, v: RawPost["entry"]["en"]): Promise<PostVersion | null> {
+  let body = v.body ?? "";
+  let format: "md" | "mdx" = "mdx";
+  let frontmatter: Frontmatter = {};
+  if (v.file) {
+    const rel = v.file.startsWith(FILES_PUBLIC) ? v.file.slice(FILES_PUBLIC.length) : v.file.replace(/^\/+/, "");
+    const raw = await fs.readFile(path.join(process.cwd(), FILES_DIR, rel), "utf8").catch(() => {
+      throw new Error(`Artigo ${slug} (${lang}): arquivo ${v.file} não encontrado.`);
+    });
+    format = /\.mdx$/i.test(rel) ? "mdx" : "md";
+    const split = splitFrontmatter(raw);
+    frontmatter = split.data;
+    body = split.body;
+  }
+  const title = v.title || frontmatter.title || "";
+  if (!title) return null;
+  return { lang, title, summary: v.summary || frontmatter.summary || "", body, format, frontmatter };
 }
+
+const today = new Date().toISOString().slice(0, 10);
+const imageKey = (name: string) => name.split(/[\\/]/).pop()!.trim().toLowerCase();
+
+const loadedPosts = cache(async (): Promise<LoadedPost[]> => {
+  const raw = await rawPosts();
+  const out = await Promise.all(
+    raw.map(async ({ slug, entry: e }) => {
+      const [en, pt] = await Promise.all([loadVersion(slug, "en", e.en), loadVersion(slug, "pt", e.pt)]);
+      const versions: LoadedPost["versions"] = {};
+      if (en) versions.en = en;
+      if (pt) versions.pt = pt;
+      const fms = [en?.frontmatter, pt?.frontmatter].filter((f): f is Frontmatter => !!f);
+      const images: Record<string, string> = {};
+      for (const im of e.images) if (im.name && im.image) images[imageKey(im.name)] = im.image;
+      const resolve = makeImageResolver(images);
+      const fmCover = fms.find((f) => f.cover)?.cover;
+      return {
+        slug,
+        date: e.date || fms.find((f) => f.date)?.date || today,
+        draft: e.draft || fms.some((f) => f.draft === true),
+        toc: e.toc,
+        cover: e.cover || (fmCover ? (resolve(fmCover) ?? null) : null),
+        images,
+        versions,
+      };
+    }),
+  );
+  return out.filter((p) => showDrafts || !p.draft);
+});
 
 /** Which version of a post to show for a page language, or null if it has no version at all. */
-function pickVersion(p: RawPost, lang: Locale) {
-  const other: Locale = lang === "en" ? "pt" : "en";
-  for (const l of [lang, other]) {
-    const v = p.entry[l];
-    if (v.title) return { lang: l, v };
-  }
-  return null;
+function pickVersion(p: LoadedPost, lang: Locale) {
+  return p.versions[lang] ?? p.versions[lang === "en" ? "pt" : "en"] ?? null;
 }
 
-function toMeta(p: RawPost, lang: Locale): PostMeta | null {
-  const pick = pickVersion(p, lang);
-  if (!pick) return null;
+function toMeta(p: LoadedPost, lang: Locale): PostMeta | null {
+  const v = pickVersion(p, lang);
+  if (!v) return null;
   return {
     slug: p.slug,
-    date: p.entry.date,
-    title: pick.v.title,
-    summary: pick.v.summary,
-    lang: pick.lang,
-    draft: p.entry.draft,
-    cover: p.entry.cover,
-    minutes: Math.max(1, Math.round(wordCount(pick.v.body.node) / 220)),
+    date: p.date,
+    title: v.title,
+    summary: v.summary,
+    lang: v.lang,
+    draft: p.draft,
+    cover: p.cover,
+    minutes: Math.max(1, Math.round(countWords(v.body) / 220)),
   };
 }
 
 export const getPosts = cache(async (lang: Locale) => {
-  const raw = await rawPosts();
-  return raw
+  const all = await loadedPosts();
+  return all
     .map((p) => toMeta(p, lang))
     .filter((p): p is PostMeta => !!p)
     .sort((a, b) => b.date.localeCompare(a.date));
 });
 
 export async function getPost(slug: string, lang: Locale) {
-  const raw = (await rawPosts()).find((p) => p.slug === slug);
-  if (!raw) return null;
-  const meta = toMeta(raw, lang);
-  const pick = pickVersion(raw, lang);
-  if (!meta || !pick) return null;
+  const post = (await loadedPosts()).find((p) => p.slug === slug);
+  if (!post) return null;
+  const meta = toMeta(post, lang);
+  const version = pickVersion(post, lang);
+  if (!meta || !version) return null;
   const all = await getPosts(lang);
   const i = all.findIndex((p) => p.slug === slug);
   const next = all.length > 1 ? all[(i + 1) % all.length] : null;
-  return { meta, node: pick.v.body.node, next };
+  return { meta, version, images: post.images, showToc: post.toc, next };
 }
 
 /* ---------- singletons ---------- */
