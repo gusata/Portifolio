@@ -1,8 +1,5 @@
-import Experience from "@/components/duality/Experience";
-import { LanguageProvider } from "@/components/LanguageProvider";
-import { loadPhotography } from "@/lib/photography";
+import { Home } from "@/components/Home";
 
-export default async function Home() {
-  const library = await loadPhotography();
-  return <LanguageProvider><Experience library={library} /></LanguageProvider>;
+export default function Page() {
+  return <Home />;
 }

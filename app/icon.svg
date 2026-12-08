@@ -1,7 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="5" fill="#101629"/>
-  <path d="M0 0h32v64H0z" fill="#4169E1"/>
-  <path d="M32 0h32v64H32z" fill="#D66744"/>
-  <text x="5" y="48" fill="#F1EEE8" font-family="Arial, Helvetica, sans-serif" font-size="35" font-weight="700" letter-spacing="-4">GG</text>
-  <path d="M32 0v64" stroke="#F1EEE8" stroke-opacity=".72" stroke-width="1"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#111"/><text x="16" y="21.5" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-size="14" font-weight="600" fill="#FAFAFA" letter-spacing="-0.5">GG</text><circle cx="25.5" cy="6.5" r="2.5" fill="#E5484D"/></svg>
