@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Fragment, useLayoutEffect, useRef, type MouseEvent } from "react";
 import type { HomeData, PostMeta, Site } from "@/lib/content";
 import { formatDate, type Dict, type Locale } from "@/lib/i18n";
+import { playIntro } from "@/lib/intro";
 import { captureRect, EASE, motionStore, setupReveals } from "@/lib/motion";
 import { IPhone } from "./IPhone";
 import { ProjectMedia } from "./ProjectMedia";
@@ -49,17 +50,9 @@ export function Home({ lang, t, home, site }: Props) {
     const main = mainRef.current!;
 
     if (root.classList.contains("intro")) {
-      // First paint: lines rise out of their masks, then the collage un-blurs in.
-      main.querySelectorAll<HTMLElement>("[data-line]").forEach((el, i) => {
-        const d = 0.1 + i * 0.08;
-        el.style.transition = `transform .9s ${EASE} ${d}s, opacity .7s ${EASE} ${d}s`;
-      });
-      main.querySelectorAll<HTMLElement>("[data-collage]").forEach((el, i) => {
-        const d = 0.35 + i * 0.1;
-        el.style.transition = `opacity .9s ${EASE} ${d}s, transform 1.2s ${EASE} ${d}s, filter 1s ${EASE} ${d}s`;
-      });
-      void main.offsetHeight;
-      root.classList.remove("intro");
+      // Opening the site on the home page plays the intro (see lib/intro.ts).
+      if (root.classList.contains("reduce")) root.classList.remove("intro");
+      else playIntro(main).catch(() => root.classList.remove("intro"));
     } else if (motionStore.visited) {
       // Coming back from another page.
       if (location.hash) {
@@ -94,6 +87,9 @@ export function Home({ lang, t, home, site }: Props) {
 
   return (
     <main ref={mainRef}>
+      <div className="intro-counter" aria-hidden="true">
+        000
+      </div>
       <section id="top" className="hero">
         <div className="hero-copy">
           {home.available && (
@@ -107,14 +103,25 @@ export function Home({ lang, t, home, site }: Props) {
               </span>
             </span>
           )}
-          <h1 className="hero-title">
+          <h1 className="hero-title" aria-label={site.name}>
             {splitName(site.name).map((line) => (
-              <span key={line} className="mask">
-                <span data-line="" style={{ display: "block" }}>
-                  {line}
-                </span>
+              // Each word masks its own letters, so a line that wraps on a phone still reveals cleanly.
+              <span key={line} className="name-line" aria-hidden="true">
+                {line.split(" ").map((word, w) => (
+                  <Fragment key={w}>
+                    {w > 0 && " "}
+                    <span className="word">
+                      {[...word].map((c, i) => (
+                        <span key={i} className="ch">
+                          {c}
+                        </span>
+                      ))}
+                    </span>
+                  </Fragment>
+                ))}
               </span>
             ))}
+            <span className="intro-line" aria-hidden="true" />
           </h1>
           <span className="mask">
             <span data-line="" className="hero-lede">

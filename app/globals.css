@@ -342,8 +342,42 @@ footer[id] {
   line-height: 0.98;
   letter-spacing: -0.04em;
 }
-.hero-title .mask {
+.hero-title {
+  position: relative;
+}
+.name-line {
+  display: block;
+}
+.word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
   padding-bottom: 0.06em;
+}
+.ch {
+  display: inline-block;
+}
+/* Drawn by the intro, invisible otherwise (zero width). */
+.intro-line {
+  position: absolute;
+  left: 0;
+  right: 100%;
+  bottom: -12px;
+  height: 2px;
+  background: var(--accent);
+  pointer-events: none;
+}
+.intro-counter {
+  position: fixed;
+  left: 24px;
+  bottom: 20px;
+  z-index: 50;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  opacity: 0;
+  pointer-events: none;
 }
 
 .hero-lede {
@@ -363,22 +397,28 @@ footer[id] {
   font-weight: 500;
 }
 
-/* intro: hidden before hydration plays it */
+/* intro: the starting pose, held until lib/intro.ts animates it (same "from" values) */
+html.intro .hero-title .ch,
 html.intro [data-line] {
   transform: translateY(110%);
 }
+html.intro [data-line] {
+  opacity: 0;
+}
 html.intro [data-collage] {
   opacity: 0;
-  transform: scale(0.96);
-  filter: blur(10px);
+  transform: translateY(-90px);
 }
-html.intro.reduce [data-line] {
-  transform: none;
+html.intro .site-header {
   opacity: 0;
 }
+html.intro .intro-counter {
+  opacity: 1;
+}
+html.intro.reduce .hero-title .ch,
+html.intro.reduce [data-line],
 html.intro.reduce [data-collage] {
   transform: none;
-  filter: none;
 }
 
 /* collage: the outer box is a size container so the inner box can change shape */
