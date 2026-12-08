@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Fragment, useLayoutEffect, useRef, type MouseEvent } from "react";
 import type { HomeData, PostMeta, Site } from "@/lib/content";
 import { formatDate, type Dict, type Locale } from "@/lib/i18n";
+import { playIntro } from "@/lib/intro";
 import { captureRect, EASE, motionStore, setupReveals } from "@/lib/motion";
 import { IPhone } from "./IPhone";
 import { ProjectMedia } from "./ProjectMedia";
@@ -21,6 +22,19 @@ const PHONE_SPOTS = [
   { depth: 0.9, left: "35.5%", top: "0%", z: 3, rot: 1.5 },
   { depth: 0.4, left: "69%", top: "11%", z: 2, rot: 3 },
 ];
+// On phones the screenshots are hidden and the phones get bigger, centred by how many there are.
+const PHONE_SPOTS_SM: Record<number, { left: string; top: string }[]> = {
+  1: [{ left: "30%", top: "2%" }],
+  2: [
+    { left: "13%", top: "6%" },
+    { left: "51%", top: "0%" },
+  ],
+  3: [
+    { left: "1%", top: "8%" },
+    { left: "33%", top: "0%" },
+    { left: "65%", top: "10%" },
+  ],
+};
 const SHOT_SPOTS = [
   { depth: 1, left: "3%", top: "75%", width: "58%", z: 4, rot: -1.5, shadow: "0 30px 50px -20px rgba(0,0,0,.5)" },
   { depth: 0.7, left: "61%", top: "69%", width: "37%", z: 5, rot: 2.5, shadow: "0 30px 50px -20px rgba(0,0,0,.45)" },
@@ -36,17 +50,9 @@ export function Home({ lang, t, home, site }: Props) {
     const main = mainRef.current!;
 
     if (root.classList.contains("intro")) {
-      // First paint: lines rise out of their masks, then the collage un-blurs in.
-      main.querySelectorAll<HTMLElement>("[data-line]").forEach((el, i) => {
-        const d = 0.1 + i * 0.08;
-        el.style.transition = `transform .9s ${EASE} ${d}s, opacity .7s ${EASE} ${d}s`;
-      });
-      main.querySelectorAll<HTMLElement>("[data-collage]").forEach((el, i) => {
-        const d = 0.35 + i * 0.1;
-        el.style.transition = `opacity .9s ${EASE} ${d}s, transform 1.2s ${EASE} ${d}s, filter 1s ${EASE} ${d}s`;
-      });
-      void main.offsetHeight;
-      root.classList.remove("intro");
+      // Opening the site on the home page plays the intro (see lib/intro.ts).
+      if (root.classList.contains("reduce")) root.classList.remove("intro");
+      else playIntro(main).catch(() => root.classList.remove("intro"));
     } else if (motionStore.visited) {
       // Coming back from another page.
       if (location.hash) {
@@ -81,6 +87,9 @@ export function Home({ lang, t, home, site }: Props) {
 
   return (
     <main ref={mainRef}>
+      <div className="intro-counter" aria-hidden="true">
+        000
+      </div>
       <section id="top" className="hero">
         <div className="hero-copy">
           {home.available && (
@@ -94,14 +103,25 @@ export function Home({ lang, t, home, site }: Props) {
               </span>
             </span>
           )}
-          <h1 className="hero-title">
+          <h1 className="hero-title" aria-label={site.name}>
             {splitName(site.name).map((line) => (
-              <span key={line} className="mask">
-                <span data-line="" style={{ display: "block" }}>
-                  {line}
-                </span>
+              // Each word masks its own letters, so a line that wraps on a phone still reveals cleanly.
+              <span key={line} className="name-line" aria-hidden="true">
+                {line.split(" ").map((word, w) => (
+                  <Fragment key={w}>
+                    {w > 0 && " "}
+                    <span className="word">
+                      {[...word].map((c, i) => (
+                        <span key={i} className="ch">
+                          {c}
+                        </span>
+                      ))}
+                    </span>
+                  </Fragment>
+                ))}
               </span>
             ))}
+            <span className="intro-line" aria-hidden="true" />
           </h1>
           <span className="mask">
             <span data-line="" className="hero-lede">
@@ -127,15 +147,25 @@ export function Home({ lang, t, home, site }: Props) {
         </div>
 
         <div className="collage-wrap" aria-hidden="true">
-          <div className="collage">
-            {home.collagePhones.slice(0, 3).map((ph, i) => {
+          <div className="collage" data-count={home.collagePhones.slice(0, 3).length}>
+            {home.collagePhones.slice(0, 3).map((ph, i, all) => {
               const s = PHONE_SPOTS[i];
+              const sm = PHONE_SPOTS_SM[all.length][i];
               return (
                 <div
                   key={i}
                   data-depth={s.depth}
-                  className="collage-item"
-                  style={{ left: s.left, top: s.top, width: "29%", zIndex: s.z }}
+                  className="collage-item collage-phone"
+                  style={
+                    {
+                      "--l": s.left,
+                      "--t": s.top,
+                      "--l-sm": sm.left,
+                      "--t-sm": sm.top,
+                      "--w-sm": all.length === 3 ? "34%" : "36%",
+                      zIndex: s.z,
+                    } as React.CSSProperties
+                  }
                 >
                   <div data-collage="">
                     <div style={{ transform: `rotate(${s.rot}deg)` }}>
@@ -195,7 +225,7 @@ function SelectedWork({ home, lang }: { home: HomeData; lang: Locale }) {
         {home.selected.map((p) => (
           <Link key={p.slug} data-card="" data-reveal="" href={`/${lang}/work/${p.slug}`} onClick={openProject} className="card">
             <div data-scalewrap="" className="scalewrap">
-              <div data-media="" className="media">
+              <div data-media="" className="media" data-kind={p.kind}>
                 <div className="zoom">
                   <ProjectMedia p={p} lazy />
                 </div>

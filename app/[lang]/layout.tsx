@@ -53,7 +53,7 @@ export const viewport: Viewport = {
 const boot = `(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('theme')}catch(e){}
 d.dataset.theme=t==='dark'?'dark':'light';
 if(matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('reduce');
-var p=location.pathname.replace(/[/]+$/,'');if(p==='/en'||p==='/pt'){d.classList.add('intro');setTimeout(function(){d.classList.remove('intro')},4000)}})()`;
+var p=location.pathname.replace(/[/]+$/,'');if(p==='/en'||p==='/pt'){d.classList.add('intro');setTimeout(function(){d.classList.remove('intro')},5000)}})()`;
 
 export default async function LangLayout({ children, params }: Props) {
   const { lang } = await params;

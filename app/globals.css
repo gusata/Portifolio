@@ -53,6 +53,7 @@ body {
 a {
   color: inherit;
   text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 img {
@@ -341,8 +342,42 @@ footer[id] {
   line-height: 0.98;
   letter-spacing: -0.04em;
 }
-.hero-title .mask {
+.hero-title {
+  position: relative;
+}
+.name-line {
+  display: block;
+}
+.word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
   padding-bottom: 0.06em;
+}
+.ch {
+  display: inline-block;
+}
+/* Drawn by the intro, invisible otherwise (zero width). */
+.intro-line {
+  position: absolute;
+  left: 0;
+  right: 100%;
+  bottom: -12px;
+  height: 2px;
+  background: var(--accent);
+  pointer-events: none;
+}
+.intro-counter {
+  position: fixed;
+  left: 24px;
+  bottom: 20px;
+  z-index: 50;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  opacity: 0;
+  pointer-events: none;
 }
 
 .hero-lede {
@@ -362,22 +397,28 @@ footer[id] {
   font-weight: 500;
 }
 
-/* intro: hidden before hydration plays it */
+/* intro: the starting pose, held until lib/intro.ts animates it (same "from" values) */
+html.intro .hero-title .ch,
 html.intro [data-line] {
   transform: translateY(110%);
 }
+html.intro [data-line] {
+  opacity: 0;
+}
 html.intro [data-collage] {
   opacity: 0;
-  transform: scale(0.96);
-  filter: blur(10px);
+  transform: translateY(-90px);
 }
-html.intro.reduce [data-line] {
-  transform: none;
+html.intro .site-header {
   opacity: 0;
 }
+html.intro .intro-counter {
+  opacity: 1;
+}
+html.intro.reduce .hero-title .ch,
+html.intro.reduce [data-line],
 html.intro.reduce [data-collage] {
   transform: none;
-  filter: none;
 }
 
 /* collage: the outer box is a size container so the inner box can change shape */
@@ -390,16 +431,27 @@ html.intro.reduce [data-collage] {
   position: relative;
   aspect-ratio: 1 / 1;
 }
+.collage-item {
+  position: absolute;
+}
+.collage-phone {
+  left: var(--l);
+  top: var(--t);
+  width: 29%;
+}
+/* Narrow (phones): no screenshots, bigger phones centred as a group. */
 @container (max-width: 439px) {
   .collage {
-    aspect-ratio: 1 / 0.76;
+    aspect-ratio: 1 / 0.86;
   }
   .collage [data-extra] {
     display: none;
   }
-}
-.collage-item {
-  position: absolute;
+  .collage-phone {
+    left: var(--l-sm);
+    top: var(--t-sm);
+    width: var(--w-sm);
+  }
 }
 .collage-shot {
   width: 100%;
@@ -422,6 +474,9 @@ html.intro.reduce [data-collage] {
   align-items: baseline;
   justify-content: space-between;
   gap: 16px;
+}
+.section-head > .mono {
+  white-space: nowrap;
 }
 
 .cards {
@@ -454,8 +509,10 @@ html.intro.reduce [data-collage] {
   inset: 0;
   transition: transform 0.9s var(--ease);
 }
-:root:not(.reduce) .card:hover .zoom {
-  transform: scale(1.03);
+@media (hover: hover) {
+  :root:not(.reduce) .card:hover .zoom {
+    transform: scale(1.03);
+  }
 }
 
 .cover-img {
@@ -1108,9 +1165,15 @@ html.intro.reduce [data-collage] {
   margin-left: -8px;
 }
 
+.show-sm {
+  display: none !important;
+}
 @media (max-width: 560px) {
   .hide-sm {
-    display: none;
+    display: none !important;
+  }
+  .show-sm {
+    display: grid !important;
   }
 }
 
@@ -1494,5 +1557,313 @@ html.intro.reduce [data-collage] {
 @media (max-width: 520px) {
   .article-body a.mdx-project {
     grid-template-columns: 1fr;
+  }
+}
+
+/* The contact footer is only on the home, so inner pages end with their own space. */
+.case,
+.writing-page,
+.article-page {
+  padding-bottom: 120px;
+}
+
+/* Article rows: the date takes the space it needs (the 44px column is for years). */
+.post-row {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+
+/* ---------- mobile menu ---------- */
+
+.menu-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--fg);
+  padding: 0;
+  cursor: pointer;
+  place-items: center;
+  align-content: center;
+  gap: 5px;
+  -webkit-tap-highlight-color: transparent;
+}
+.menu-btn span {
+  display: block;
+  width: 14px;
+  height: 1.5px;
+  border-radius: 1px;
+  background: currentColor;
+  transition: transform 0.45s var(--ease);
+}
+.menu-btn[aria-expanded="true"] span:first-child {
+  transform: translateY(3.25px) rotate(45deg);
+}
+.menu-btn[aria-expanded="true"] span:last-child {
+  transform: translateY(-3.25px) rotate(-45deg);
+}
+
+.menu {
+  position: fixed;
+  inset: 0;
+  z-index: 39;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 104px 24px calc(32px + env(safe-area-inset-bottom));
+  background: var(--bg);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.4s var(--ease), visibility 0s 0.4s;
+}
+.menu[data-open="true"] {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.4s var(--ease);
+}
+.menu-links {
+  display: flex;
+  flex-direction: column;
+}
+.menu-links a {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+}
+.menu-links a,
+.menu-foot {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.3s, transform 0.3s var(--ease);
+}
+.menu[data-open="true"] .menu-links a,
+.menu[data-open="true"] .menu-foot {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.6s var(--ease) calc(0.06s + var(--i) * 0.05s),
+    transform 0.7s var(--ease) calc(0.06s + var(--i) * 0.05s);
+}
+.reduce .menu-links a,
+.reduce .menu-foot {
+  transform: none !important;
+}
+.menu-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  font-size: 15px;
+  font-weight: 500;
+}
+.menu-foot > a {
+  align-self: flex-start;
+  padding-bottom: 3px;
+  border-bottom: 1.5px solid var(--accent);
+}
+.menu-foot div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  color: var(--muted);
+}
+html.menu-open,
+html.menu-open body {
+  overflow: hidden;
+}
+/* While the menu is open the header sits on the menu's own background. */
+html.menu-open .site-header .nav-bg {
+  opacity: 0;
+}
+html.menu-open .site-header .nav-inner {
+  transform: none;
+}
+
+/* ---------- phones ---------- */
+
+@media (max-width: 560px) {
+  .hero {
+    padding-top: 112px;
+    gap: 36px;
+  }
+  .hero-title {
+    font-size: clamp(40px, 12vw, 52px);
+  }
+  .hero-lede {
+    font-size: 17px;
+  }
+
+  .work {
+    padding-top: 64px;
+  }
+  .section-head {
+    margin-bottom: 28px;
+  }
+  .cards {
+    gap: 64px;
+  }
+  /* Phone covers get taller so the phones are not tiny. */
+  /* Phone covers: one big phone rising from the bottom, the others peeking behind it.
+     `translate`/`scale` are separate properties so the scroll tilt (transform) still applies. */
+  .media[data-kind="phones"] {
+    aspect-ratio: 4 / 4.4;
+  }
+  .media[data-kind="phones"] .phones {
+    gap: 0;
+    align-items: flex-start;
+    padding-top: 9%;
+  }
+  .media[data-kind="phones"] .phone-slot {
+    position: relative;
+    height: auto;
+    width: 58%;
+    z-index: 2;
+  }
+  /* Three phones: the middle one in front, the sides smaller and lower, cut by the edges. */
+  .phones:has(> .phone-slot:nth-child(3)) > .phone-slot:not(:nth-child(2)) {
+    width: 46%;
+    z-index: 1;
+    translate: 0 12%;
+  }
+  .phones:has(> .phone-slot:nth-child(3)) > .phone-slot:first-child {
+    margin-right: -22%;
+  }
+  .phones:has(> .phone-slot:nth-child(3)) > .phone-slot:nth-child(3) {
+    margin-left: -22%;
+  }
+  /* Two phones: overlapping, the second a step back. */
+  .phones:has(> .phone-slot:nth-child(2):last-child) > .phone-slot {
+    width: 52%;
+  }
+  .phones:has(> .phone-slot:nth-child(2):last-child) > .phone-slot:last-child {
+    z-index: 1;
+    margin-left: -10%;
+    translate: 0 10%;
+  }
+  .media {
+    border-radius: 16px;
+  }
+  .card-body {
+    margin-top: 20px;
+    gap: 10px;
+  }
+  .card-title {
+    font-size: 22px;
+  }
+
+  .index,
+  .about {
+    padding-top: 104px;
+  }
+  .row {
+    gap: 12px;
+    padding: 16px 0;
+  }
+  .row-arrow {
+    display: none;
+  }
+
+  .about-head .avatar {
+    width: 56px;
+    height: 56px;
+  }
+  .prose {
+    font-size: 16px;
+  }
+  .kv-k {
+    flex-basis: 100%;
+    line-height: 1.5;
+  }
+
+  .contact {
+    padding-top: 112px;
+  }
+  .colophon {
+    margin-top: 64px;
+    flex-direction: column;
+  }
+
+  /* Case study */
+  .case {
+    padding-top: 76px;
+  }
+  .case-article {
+    padding-top: 40px;
+  }
+  .case-one {
+    font-size: 18px;
+  }
+  .case-block {
+    padding: 22px 0;
+  }
+  .case-block h2 {
+    flex-basis: 100%;
+    line-height: 1.5;
+  }
+  .case-block p,
+  .outcome {
+    font-size: 16px;
+  }
+
+  /* Gallery: swipe sideways instead of a tall stack of phones. */
+  .gallery {
+    margin-top: 56px;
+    padding: 0 24px 8px;
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding: 0 24px;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  .gallery::-webkit-scrollbar {
+    display: none;
+  }
+  .gallery-cell {
+    flex: 0 0 72%;
+    scroll-snap-align: start;
+    padding: 24px 0;
+  }
+  .gallery-cell:last-child {
+    margin-right: 24px;
+  }
+  .gallery-phone {
+    width: 70%;
+  }
+  .web-shots {
+    gap: 16px;
+  }
+  .web-shots img {
+    border-radius: 12px;
+  }
+
+  .next-wrap {
+    margin-top: 80px;
+  }
+  .next {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .case,
+  .writing-page,
+  .article-page {
+    padding-bottom: 88px;
+  }
+  .writing-page,
+  .article-page {
+    padding-top: 100px;
+  }
+  .article-body {
+    font-size: 16.5px;
+  }
+  .article-body pre {
+    margin-left: -24px;
+    margin-right: -24px;
+    padding-left: 24px;
+    padding-right: 24px;
+    border-radius: 0;
   }
 }
