@@ -1664,16 +1664,42 @@ html.menu-open .site-header .nav-inner {
     gap: 64px;
   }
   /* Phone covers get taller so the phones are not tiny. */
+  /* Phone covers: one big phone rising from the bottom, the others peeking behind it.
+     `translate`/`scale` are separate properties so the scroll tilt (transform) still applies. */
   .media[data-kind="phones"] {
-    aspect-ratio: 4 / 3.3;
+    aspect-ratio: 4 / 4.4;
   }
-  .phones {
-    gap: 3%;
+  .media[data-kind="phones"] .phones {
+    gap: 0;
+    align-items: flex-start;
+    padding-top: 9%;
   }
-  /* Sized by width so three phones always fit side by side. */
-  .phone-slot {
+  .media[data-kind="phones"] .phone-slot {
+    position: relative;
     height: auto;
-    width: 29%;
+    width: 58%;
+    z-index: 2;
+  }
+  /* Three phones: the middle one in front, the sides smaller and lower, cut by the edges. */
+  .phones:has(> .phone-slot:nth-child(3)) > .phone-slot:not(:nth-child(2)) {
+    width: 46%;
+    z-index: 1;
+    translate: 0 12%;
+  }
+  .phones:has(> .phone-slot:nth-child(3)) > .phone-slot:first-child {
+    margin-right: -22%;
+  }
+  .phones:has(> .phone-slot:nth-child(3)) > .phone-slot:nth-child(3) {
+    margin-left: -22%;
+  }
+  /* Two phones: overlapping, the second a step back. */
+  .phones:has(> .phone-slot:nth-child(2):last-child) > .phone-slot {
+    width: 52%;
+  }
+  .phones:has(> .phone-slot:nth-child(2):last-child) > .phone-slot:last-child {
+    z-index: 1;
+    margin-left: -10%;
+    translate: 0 10%;
   }
   .media {
     border-radius: 16px;
