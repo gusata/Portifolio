@@ -6,7 +6,8 @@
  * loads. The class comes off when the timeline ends. Any click, scroll, touch or key
  * jumps to the end.
  */
-export async function playIntro(main: HTMLElement) {
+export async function playIntro(main: HTMLElement, opts: { collage?: boolean; counter?: boolean } = {}) {
+  const { collage = true, counter: withCounter = true } = opts;
   const root = document.documentElement;
   const { createTimeline, stagger } = await import("animejs");
   // The boot script's safety timeout may already have shown the page.
@@ -14,7 +15,10 @@ export async function playIntro(main: HTMLElement) {
 
   const q = (s: string) => [...main.querySelectorAll<HTMLElement>(s)];
   const header = document.querySelector<HTMLElement>(".site-header");
-  const counter = main.querySelector<HTMLElement>(".intro-counter");
+  const counterEl = main.querySelector<HTMLElement>(".intro-counter");
+  // After the 3D loader the small counter is not shown again.
+  if (counterEl && !withCounter) counterEl.style.opacity = "0";
+  const counter = withCounter ? counterEl : null;
   const line = main.querySelector<HTMLElement>(".intro-line");
   const n = { v: 0 };
 
@@ -47,7 +51,7 @@ export async function playIntro(main: HTMLElement) {
     tl.add(line, { right: ["100%", "0%"], duration: 520, ease: "inOutQuart" }, 650);
     tl.add(line, { left: ["0%", "100%"], duration: 440, ease: "inOutQuart" }, 1200);
   }
-  tl.add(q("[data-collage]"), { y: [-90, 0], opacity: [0, 1], duration: 1000, ease: "outBack(1.4)", delay: stagger(90) }, 850);
+  if (collage) tl.add(q("[data-collage]"), { y: [-90, 0], opacity: [0, 1], duration: 1000, ease: "outBack(1.4)", delay: stagger(90) }, 850);
   tl.add(q("[data-line]"), { y: ["110%", "0%"], opacity: [0, 1], duration: 800, delay: stagger(70) }, 1050);
   if (header) tl.add(header, { opacity: [0, 1], duration: 700, ease: "outQuad" }, 1150);
   if (counter) tl.add(counter, { opacity: [1, 0], duration: 300, ease: "outQuad" }, 1300);

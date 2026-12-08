@@ -49,7 +49,37 @@ export function Home({ lang, t, home, site }: Props) {
     const root = document.documentElement;
     const main = mainRef.current!;
 
-    if (root.classList.contains("intro")) {
+    // The hero phones in 3D (lib/phones3d.ts), kept until the page goes away.
+    const overlay = main.querySelector<HTMLElement>(".loader")!;
+    const { finals, cycle } = JSON.parse(overlay.dataset.shots ?? "{}");
+    let stage: { dispose: () => void } | null = null;
+    let gone = false;
+    const keep = (s: { dispose: () => void }) => (gone ? s.dispose() : (stage = s));
+    const want3d = finals?.length > 0 && !root.classList.contains("reduce");
+    const startHero = () => {
+      if (want3d)
+        import("@/lib/phones3d")
+          .then((m) => m.startHero(main, finals))
+          .then(keep)
+          .catch(() => {}); // no WebGL: the CSS collage stays
+    };
+
+    if (root.classList.contains("loader3d")) {
+      // First visit: the 3D loader, whose phones become the hero's; then the rest of the intro.
+      const fallback = () => {
+        root.classList.remove("loader3d");
+        playIntro(main).catch(() => root.classList.remove("intro"));
+      };
+      if (!want3d) fallback();
+      else
+        import("@/lib/phones3d")
+          .then((m) => m.playLoader(main, finals, cycle))
+          .then((s) => {
+            keep(s);
+            return playIntro(main, { collage: false, counter: false });
+          })
+          .catch(fallback);
+    } else if (root.classList.contains("intro")) {
       // Opening the site on the home page plays the intro (see lib/intro.ts).
       if (root.classList.contains("reduce")) root.classList.remove("intro");
       else playIntro(main).catch(() => root.classList.remove("intro"));
@@ -68,7 +98,13 @@ export function Home({ lang, t, home, site }: Props) {
       main.style.opacity = "1";
     }
     motionStore.visited = true;
-    return setupReveals(document);
+    if (!root.classList.contains("loader3d")) startHero();
+    const stopReveals = setupReveals(document);
+    return () => {
+      gone = true;
+      stage?.dispose();
+      stopReveals();
+    };
   }, []);
 
   const links = [
@@ -77,6 +113,14 @@ export function Home({ lang, t, home, site }: Props) {
     { label: "LinkedIn", href: site.linkedin, external: true },
     { label: t.resume, href: site.resume, external: false },
   ].filter((l) => l.href);
+
+  // Screens for the 3D loader: the collage phones (where they land) and other project shots.
+  const finals = home.collagePhones.slice(0, 3);
+  const seen = new Set(finals.map((f) => f.src));
+  const cycle = home.projects
+    .flatMap((p) => p.phones ?? [])
+    .filter((ph) => !seen.has(ph.src) && seen.add(ph.src))
+    .slice(0, 9);
 
   const sections = {
     work: <SelectedWork key="work" home={home} lang={lang} />,
@@ -89,6 +133,16 @@ export function Home({ lang, t, home, site }: Props) {
     <main ref={mainRef}>
       <div className="intro-counter" aria-hidden="true">
         000
+      </div>
+      <div className="loader" aria-hidden="true" data-shots={JSON.stringify({ finals, cycle })}>
+        <div className="loader-bg" />
+        <div className="loader-meta">
+          <span className="loader-name">
+            <span>{site.name}</span>
+            <span className="mono">Portfolio</span>
+          </span>
+          <span className="loader-count">000</span>
+        </div>
       </div>
       <section id="top" className="hero">
         <div className="hero-copy">

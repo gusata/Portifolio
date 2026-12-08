@@ -1867,3 +1867,82 @@ html.menu-open .site-header .nav-inner {
     border-radius: 0;
   }
 }
+
+/* ---------- 3D loader (first visit, lib/loader3d.ts) ---------- */
+
+.loader {
+  display: none;
+}
+html.loader3d {
+  overflow: hidden;
+}
+html.loader3d .loader {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+}
+.loader-bg {
+  position: absolute;
+  inset: 0;
+  background: var(--bg);
+}
+.loader-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.loader-meta {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 0 clamp(24px, 4vw, 48px) calc(clamp(20px, 3vw, 36px) + env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+.loader-name {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: -0.01em;
+}
+.loader-count {
+  font-weight: 600;
+  font-size: clamp(64px, 13vw, 168px);
+  line-height: 0.8;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+}
+html.loader3d .intro-counter {
+  opacity: 0;
+}
+
+/* Hero phones in 3D: the canvas covers the collage with room for tilting, between the CSS
+   phones (now hidden, still measured) and the screenshots that overlap them. */
+.collage-canvas {
+  position: absolute;
+  left: -20%;
+  top: -20%;
+  width: 140%;
+  height: 140%;
+  z-index: 3;
+  pointer-events: none;
+  filter: drop-shadow(0 26px 28px rgba(0, 0, 0, 0.22));
+}
+[data-theme="dark"] .collage-canvas {
+  filter: drop-shadow(0 26px 28px rgba(0, 0, 0, 0.6));
+}
+.collage-phone [data-collage] > div {
+  transition: opacity 0.45s var(--ease);
+}
+.collage.phones-3d .collage-phone [data-collage] > div {
+  opacity: 0;
+}
