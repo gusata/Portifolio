@@ -1,14 +1,14 @@
 slug: Example article
 date: 2026-12-08
-draft: true
+draft: false
 toc: true
 images:
   - name: tela.png
-    image: /assets/writing/example/images/tela-png/image.png
+    image: /assets/writing/example/images/tela.png/image.png
 en:
   title: Example article
-  summary: This is a draft to show how articles look. Edit it or delete it in /keystatic.
+  summary: >-
+    This is a draft to show how articles look. Edit it or delete it in
+    /keystatic.
 pt:
-  title: ''
-  summary: ''
   file: /writing-files/example/pt/file.mdx
