@@ -696,6 +696,10 @@ html.intro.reduce [data-collage] {
   justify-content: space-between;
   gap: 4px 16px;
 }
+.job-period {
+  color: var(--muted);
+  white-space: nowrap;
+}
 .job-head h4 {
   margin: 0;
   font-weight: 600;

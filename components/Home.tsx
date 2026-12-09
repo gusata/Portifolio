@@ -403,7 +403,10 @@ function About({ site, t }: { site: Site; t: Dict }) {
             <article key={j.title + j.org} className="job">
               <div className="job-head">
                 <h4>{j.title}</h4>
-                <span className="mono">{j.org}</span>
+                <span className="mono">
+                  {j.org}
+                  {j.period && <span className="job-period"> · {j.period}</span>}
+                </span>
               </div>
               <ul className="dash-list">
                 {j.items.map((it) => (

@@ -151,6 +151,11 @@ export default config({
         resumeUrl: fields.url({ label: "…ou link do currículo", description: "Usado se não houver PDF." }),
         seoTitle: tr("Título no Google"),
         seoDescription: tr("Descrição no Google", true),
+        shareImage: img(
+          "Imagem de preview (LinkedIn, WhatsApp…)",
+          "site",
+          "Aparece quando alguém cola o link do site. Ideal: 1200×630 px. Projetos e artigos sem imagem própria também usam esta.",
+        ),
         photo: img("Foto", "site"),
         aboutIntro: tr("Sobre: primeiro parágrafo", true),
         aboutMore: tr("Sobre: segundo parágrafo", true),
@@ -158,6 +163,7 @@ export default config({
           fields.object({
             title: tr("Cargo"),
             org: fields.text({ label: "Empresa" }),
+            period: tr("Período", false, "Ex: 2024 — Present / 2024 — Atual"),
             items: fields.array(tr("Item", true), {
               label: "O que fiz",
               itemLabel: (p) => p.fields.en.value || p.fields.pt.value,

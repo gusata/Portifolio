@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { articleComponents } from "@/components/ArticleComponents";
 import { PageFx } from "@/components/PageFx";
-import { getPost, getPosts } from "@/lib/content";
+import { getPost, getPosts, getSite } from "@/lib/content";
 import { dict, formatDate, locales, type Locale } from "@/lib/i18n";
 import { compileArticle, makeImageResolver } from "@/lib/mdx";
 
@@ -22,6 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const post = await getPost(slug, lang as Locale);
   if (!post) return {};
   const { meta } = post;
+  const image = meta.cover || (await getSite(lang as Locale)).shareImage;
   return {
     title: meta.title,
     description: meta.summary,
@@ -30,7 +31,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: meta.title,
       description: meta.summary,
       publishedTime: meta.date,
-      images: meta.cover ? [meta.cover] : undefined,
+      images: image ? [image] : undefined,
     },
     alternates: {
       canonical: `/${meta.lang}/writing/${slug}`,

@@ -32,6 +32,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
       title: site.seoTitle,
       description: site.seoDescription,
       locale: lang === "pt" ? "pt_BR" : "en_US",
+      images: site.shareImage ? [site.shareImage] : undefined,
     },
     twitter: { card: "summary_large_image" },
     alternates: {
