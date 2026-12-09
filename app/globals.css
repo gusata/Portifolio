@@ -32,6 +32,9 @@
 
 html {
   scroll-behavior: smooth;
+  /* Nothing may widen the page sideways (e.g. the hero's 3D canvas, which is wider than the
+     collage to leave room for tilting): on phones that widens the whole layout, header too. */
+  overflow-x: clip;
 }
 
 body {
@@ -695,6 +698,10 @@ html.intro.reduce [data-collage] {
   align-items: baseline;
   justify-content: space-between;
   gap: 4px 16px;
+}
+.job-period {
+  color: var(--muted);
+  white-space: nowrap;
 }
 .job-head h4 {
   margin: 0;

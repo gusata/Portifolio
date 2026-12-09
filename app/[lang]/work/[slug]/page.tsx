@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CaseStudy } from "@/components/CaseStudy";
-import { getProject, getProjects } from "@/lib/content";
+import { getProject, getProjects, getSite } from "@/lib/content";
 import { dict, locales, type Locale } from "@/lib/i18n";
 
 type Props = { params: Promise<{ lang: string; slug: string }> };
@@ -18,10 +18,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const r = await getProject(slug, lang as Locale);
   if (!r) return {};
   const p = r.project;
+  const image = p.thumb || (await getSite(lang as Locale)).shareImage;
   return {
     title: p.title,
     description: p.one,
-    openGraph: { title: p.title, description: p.one, images: p.thumb ? [p.thumb] : undefined },
+    openGraph: { title: p.title, description: p.one, images: image ? [image] : undefined },
     alternates: {
       canonical: `/${lang}/work/${slug}`,
       languages: { en: `/en/work/${slug}`, "pt-BR": `/pt/work/${slug}` },
